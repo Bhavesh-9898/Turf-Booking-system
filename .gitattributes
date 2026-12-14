@@ -1,0 +1,16 @@
+# Normalize line endings so the project builds on Windows, macOS and Linux
+* text=auto
+
+# Shell scripts must keep LF endings
+mvnw text eol=lf
+*.sh text eol=lf
+
+# Windows scripts
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.ico binary
+*.jar binary
