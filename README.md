@@ -1,8 +1,8 @@
-# Turf & Co-Working Desk Reservation System
+# Turf Reservation System
 
-Hourly slot reservation web application **and** REST API for local sports turfs and
-study cafés, built with **Spring Boot 3.3 (Maven)**, **Spring MVC + JSP/JSTL +
-Bootstrap 5**, **Spring Data JPA**, **Spring Security with JWT**, and **MySQL 8**.
+Hourly slot reservation web application **and** REST API for local sports turfs,
+built with **Spring Boot 3.3 (Maven)**, **Spring MVC + JSP/JSTL + Bootstrap 5**,
+**Spring Data JPA**, **Spring Security with JWT**, and **MySQL 8**.
 
 ---
 
@@ -12,12 +12,12 @@ Bootstrap 5**, **Spring Data JPA**, **Spring Security with JWT**, and **MySQL 8*
 |---|---|
 | Spring Boot 3 + Maven | `pom.xml` (3.3.5, `war`), `mvnw` wrapper |
 | JSP or Thymeleaf view | 14 JSPs under `src/main/webapp/WEB-INF/jsp` |
-| MySQL + Spring Data JPA | 4 entities / 4 repositories, MySQL 8, `schema.sql` |
+| MySQL + Spring Data JPA | 6 entities / 6 repositories, MySQL 8, `schema.sql` |
 | Spring Security **with JWT** | `JwtService`, `JwtAuthenticationFilter`, `/api/v1/auth/login`, HS256 Bearer tokens |
-| 2+ roles: Admin and User | `ADMIN`, `USER`, plus `OWNER` (venue owner) |
-| 3–4 tables, one-to-many | `users` → `venues` → `time_slots` → `bookings` (bidirectional `@OneToMany`/`@ManyToOne`) |
+| 2+ roles: Admin and User | `ADMIN`, `USER`, plus `OWNER` (venue owner) — now separate entities |
+| 3–4 tables, one-to-many | `users` → `bookings`; `owners` → `venues` → `time_slots` → `bookings` (bidirectional `@OneToMany`/`@ManyToOne`) |
 | Business rule | No double-booking, enforced at service **and** database level; no deleting venues/slots with bookings; past slots can't be booked/cancelled |
-| Sign up, login, logout | `/register`, `/login`, `POST /logout` (web) and `/api/v1/auth/*` (JWT) |
+| Sign up, login, logout | `/register` (User), `/register/owner` (Owner), `/login`, `POST /logout` (web) and `/api/v1/auth/*` (JWT) |
 | Admin add/edit/delete/list main data | `/admin/venues` full CRUD, `/admin/slots` full CRUD, `/admin/bookings` list/cancel |
 | User views/searches + main action | `/`, `/venues/{id}?date=`, book a slot |
 | User sees own records | `/bookings/my`, `GET /api/v1/bookings/my` |
@@ -35,13 +35,13 @@ Bootstrap 5**, **Spring Data JPA**, **Spring Security with JWT**, and **MySQL 8*
 
 All demo passwords are `password123`.
 
-| Role | Email | Can do |
+| Entity | Email | Can do |
 |---|---|---|
-| `ADMIN` | `admin@example.com` | Everything: venue/slot CRUD, all bookings, owner pages |
-| `OWNER` | `owner@example.com` | CRUD on own venues, generate slots, see reservations |
-| `USER` | `user@example.com` | Browse/search venues, book and cancel slots, see own bookings |
+| `Admin` | `admin@example.com` | Everything: venue/slot CRUD, all bookings, owner pages |
+| `Owner` | `owner@example.com` | CRUD on own venues, generate slots, see reservations |
+| `User` | `user@example.com` | Browse/search venues, book and cancel slots, see own bookings |
 
-New accounts can self-register as `USER` or `OWNER` (never `ADMIN`).
+New accounts can self-register as `User` (`/register`) or `Owner` (`/register/owner`) (never `Admin`).
 
 ---
 
@@ -69,9 +69,7 @@ Maven is optional — the project ships with the Maven wrapper (`mvnw` / `mvnw.c
    ```
 4. Open <http://localhost:8080> and log in with one of the demo accounts above.
 
-`DataSeeder` is idempotent: on every boot it ensures the three demo accounts, the two
-sample venues, hourly slots for today/tomorrow and one demo booking exist. It is disabled
-under the `test` profile.
+`DataSeeder` is idempotent: on every boot it ensures the three demo accounts, the sample venue, hourly slots for today/tomorrow and one demo booking exist. It is disabled under the `test` profile.
 
 ### Configuration
 
@@ -87,12 +85,15 @@ under the `test` profile.
 ## 4. Database design
 
 ```
-users (1) ──< venues (1) ──< time_slots (1) ──< bookings >── (1) users
+users (1) ──< bookings >── (1) time_slots (1) ──< venues (1) ──< owners
+admins (separate table, no direct relations)
 ```
 
-* `users` — id, name, email (unique), password_hash (BCrypt), role, created_at
-* `venues` — id, owner_id → users, name, type (`TURF`/`COWORKING_DESK`), address, city,
-  hourly_rate, description, is_active
+* `users` — id, name, email (unique), password_hash (BCrypt), created_at
+* `owners` — id, name, email (unique), password_hash (BCrypt), created_at
+* `admins` — id, name, email (unique), password_hash (BCrypt), created_at
+* `venues` — id, owner_id → owners, name, type (`TURF` only), address, city,
+  hourly_rate, description, is_active, created_at
 * `time_slots` — id, venue_id → venues (ON DELETE CASCADE), slot_date, start_time,
   end_time, price, unique `(venue_id, slot_date, start_time)`
 * `bookings` — id, user_id → users, slot_id → time_slots, status
@@ -135,7 +136,7 @@ Two `SecurityFilterChain`s:
     USER → `/`.
   * Logout: `POST /logout`; JWT logout is client-side (discard the token).
 
-JWT tokens carry `sub` (email), `uid`, `name`, `role` and expire after 24 h.
+JWT tokens carry `sub` (email), `uid`, `name`, `type` (USER/OWNER/ADMIN) and expire after 24 h.
 Passwords are BCrypt-hashed and never returned by the API.
 
 ### Access matrix
@@ -157,7 +158,8 @@ Base URL: `http://localhost:8080/api/v1`
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
 | `POST` | `/auth/login` | public | `{email,password}` → `{token, tokenType, expiresInSeconds, user}` |
-| `POST` | `/auth/register` | public | Register USER/OWNER, returns a token |
+| `POST` | `/auth/register/user` | public | Register USER, returns a token |
+| `POST` | `/auth/register/owner` | public | Register OWNER, returns a token |
 | `GET` | `/auth/me` | any token | Current user profile |
 | `POST` | `/auth/logout` | any token | Client-side token discard |
 | `GET` | `/venues?type=&city=` | public | Search active venues |
@@ -183,14 +185,17 @@ Errors use a consistent JSON shape:
 ### curl example
 
 ```bash
-# 1. Get a token
+# 1. Get a token (user)
 TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@example.com","password":"password123"}' | jq -r .token)
+  -d '{"email":"user@example.com","password":"password123"}' | jq -r .token)
 
-# 2. Create a venue
+# 2. Create a venue (owner token)
+OWNER_TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"owner@example.com","password":"password123"}' | jq -r .token)
 curl -s -X POST http://localhost:8080/api/v1/venues \
-  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $OWNER_TOKEN" -H "Content-Type: application/json" \
   -d '{"name":"Demo Arena","type":"TURF","address":"1 Test Rd","city":"Pune","hourlyRate":900}'
 
 # 3. List venues
@@ -212,7 +217,8 @@ cleanup, and the `401`/`403` security checks.
 |---|---|---|
 | `/` | public | Venue search (type + city) |
 | `/venues/{id}?date=` | public | Hourly slots, book button |
-| `/login`, `/register` | public | Session login / validated registration form |
+| `/login`, `/register` | public | Session login / validated player registration form |
+| `/register/owner` | public | Owner registration form |
 | `/bookings/my` | USER+ | Own bookings, cancel |
 | `/owner/dashboard` | OWNER/ADMIN | Own venues, slot generator, reservations |
 | `/owner/venues/new`, `/owner/venues/{id}/edit` | OWNER/ADMIN | Validated venue form (create/edit) |
@@ -226,7 +232,7 @@ cleanup, and the `401`/`403` security checks.
 
 Every form and API payload is validated server-side with Jakarta Bean Validation:
 
-* `RegisterRequest` — `@NotBlank`, `@Email`, `@Size(min = 6)`, `@NotNull` role
+* `RegisterRequest` — `@NotBlank`, `@Email`, `@Size(min = 6)`
 * `VenueForm` — `@NotBlank`, `@Size`, `@NotNull`, `@DecimalMin("0.01")`
 * `SlotForm` — `@NotNull`, `@FutureOrPresent`, `@Min(0)`, `@Max(24)`, `@DecimalMin`
 * `CreateVenueRequest` / `GenerateSlotsRequest` / `LoginRequest` / `CreateBookingRequest` — API equivalents
@@ -280,13 +286,13 @@ src/main/java/com/reservation
 │   ├── api       AuthRestController, VenueRestController, BookingRestController
 │   └── web       HomeController, AuthController, BookingWebController,
 │                 OwnerWebController, AdminWebController
-├── service       UserService, VenueService, TimeSlotService, BookingService
-├── repository    User/Venue/TimeSlot/Booking repositories
-├── entity        User, Venue, TimeSlot, Booking + enums
+├── service       UserService, OwnerService, AdminService, VenueService, TimeSlotService, BookingService
+├── repository    User/Owner/Admin/Venue/TimeSlot/Booking repositories
+├── entity        User, Owner, Admin, Venue, TimeSlot, Booking + enums
 ├── dto           request/response records, VenueForm, SlotForm
 └── exception     GlobalExceptionHandler + domain exceptions
 src/main/webapp/WEB-INF/jsp
 ├── admin/        venues, venue-form, slots, slot-form, bookings
 ├── includes/     header, footer
-└── index, venue-detail, login, register, my-bookings, owner-dashboard, venue-form
+└── index, venue-detail, login, register, register-owner, my-bookings, owner-dashboard, venue-form
 ```
