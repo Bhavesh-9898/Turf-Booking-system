@@ -1,8 +1,7 @@
 package com.reservation.entity;
 
 public enum VenueType {
-    TURF("Sports Turf"),
-    COWORKING_DESK("Co-Working Desk");
+    TURF("Sports Turf");
 
     private final String displayName;
 

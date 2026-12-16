@@ -240,33 +240,6 @@
               "path": ["api", "v1", "venues", "{{venueId}}"]
             }
           }
-        },
-        {
-          "name": "Delete venue (admin)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "auth": {
-              "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/venues/{{venueId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "venues", "{{venueId}}"]
-            }
-          }
         }
       ]
     },
@@ -558,6 +531,38 @@
               "raw": "{{baseUrl}}/api/v1/venues",
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "venues"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Cleanup",
+      "item": [
+        {
+          "name": "Delete venue (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/venues/{{venueId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "venues", "{{venueId}}"]
             }
           }
         }

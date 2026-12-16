@@ -1,4 +1,4 @@
--- MySQL 8.x Schema for Turf & Co-Working Desk Reservation System
+-- MySQL 8.x Schema for Turf Reservation System
 
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS venues (
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_venues_owner FOREIGN KEY (owner_id) REFERENCES users(id),
-    CONSTRAINT chk_venues_type CHECK (type IN ('TURF', 'COWORKING_DESK'))
+    CONSTRAINT chk_venues_type CHECK (type IN ('TURF'))
 );
 
 CREATE TABLE IF NOT EXISTS time_slots (
@@ -52,4 +52,14 @@ CREATE TABLE IF NOT EXISTS bookings (
     CONSTRAINT fk_bookings_slot FOREIGN KEY (slot_id) REFERENCES time_slots(id),
     CONSTRAINT chk_bookings_status CHECK (status IN ('CONFIRMED', 'CANCELLED')),
     CONSTRAINT uq_active_slot_booking UNIQUE (slot_id, active_lock)
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    message VARCHAR(500) NOT NULL,
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    related_booking_id BIGINT NULL,
+    CONSTRAINT fk_notifications_user FOREIGN KEY (user_id) REFERENCES users(id)
 );

@@ -60,20 +60,11 @@ public class DataSeeder implements CommandLineRunner {
             new BigDecimal("1200.00"),
             "FIFA-grade artificial grass with floodlights and drinking water.");
 
-        Venue cafe = ensureVenue(owner,
-            "QuietBean Study & Co-Work Desk",
-            VenueType.COWORKING_DESK,
-            "18 MG Road, Indiranagar",
-            "Bengaluru",
-            new BigDecimal("250.00"),
-            "High-speed fiber Wi-Fi, power outlets at every desk, and complimentary coffee.");
-
         LocalDate today = LocalDate.now();
         LocalDate tomorrow = today.plusDays(1);
         for (LocalDate date : new LocalDate[]{today, tomorrow}) {
             for (int hour = 8; hour < 20; hour++) {
                 ensureSlot(turf, date, hour);
-                ensureSlot(cafe, date, hour);
             }
         }
 

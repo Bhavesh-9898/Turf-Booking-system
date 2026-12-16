@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -64,4 +65,27 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     @Query("SELECT COUNT(b) FROM Booking b WHERE b.slot.venue.id = :venueId")
     long countBookingsForVenue(@Param("venueId") Long venueId);
+
+    /**
+     * Finds confirmed bookings where the slot starts within the given date/time window.
+     * Used by the notification scheduler to find bookings starting in ~30 minutes.
+     */
+    @Query("""
+        SELECT b FROM Booking b
+        JOIN FETCH b.user u
+        JOIN FETCH b.slot s
+        JOIN FETCH s.venue v
+        WHERE b.status = com.reservation.entity.BookingStatus.CONFIRMED
+          AND (
+              (s.slotDate = :startDate AND s.startTime >= :startTime)
+              OR (s.slotDate > :startDate AND s.slotDate < :endDate)
+              OR (s.slotDate = :endDate AND s.startTime <= :endTime)
+          )
+        ORDER BY s.slotDate ASC, s.startTime ASC
+        """)
+    List<Booking> findConfirmedBookingsInTimeWindow(
+        @Param("startDate") LocalDate startDate,
+        @Param("endDate") LocalDate endDate,
+        @Param("startTime") LocalTime startTime,
+        @Param("endTime") LocalTime endTime);
 }

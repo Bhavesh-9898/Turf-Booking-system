@@ -1,7 +1,7 @@
 <%@ include file="includes/header.jsp" %>
 
 <div class="p-4 p-md-5 mb-4 rounded bg-white shadow-sm border">
-    <h1 class="display-6 fw-bold">Book Sports Turfs &amp; Co-Working Desks</h1>
+    <h1 class="display-6 fw-bold">Book Sports Turfs</h1>
     <p class="lead text-muted mb-4">Reserve hourly slots with instant confirmation and guaranteed no double-booking.</p>
 
     <form method="get" action="<c:url value='/'/>" class="row g-3">
@@ -18,7 +18,7 @@
         </div>
         <div class="col-md-5">
             <label class="form-label">City</label>
-            <input type="text" name="city" class="form-control" placeholder="e.g. Pune, Bengaluru"
+            <input type="text" name="city" class="form-control" placeholder="e.g. Pune"
                    value="<c:out value='${selectedCity}'/>">
         </div>
         <div class="col-md-3 d-flex align-items-end">
@@ -33,7 +33,7 @@
             <div class="card h-100 shadow-sm">
                 <div class="card-body d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="badge ${v.type() == 'TURF' ? 'bg-success' : 'bg-info text-dark'}">
+                        <span class="badge bg-success">
                             <c:out value="${v.typeLabel()}"/>
                         </span>
                         <span class="fw-bold text-primary">Rs. <c:out value="${v.hourlyRate()}"/>/hr</span>

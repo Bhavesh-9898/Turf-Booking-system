@@ -59,14 +59,11 @@ public class SecurityConfig {
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/v1/auth/login", "/api/v1/auth/register").permitAll()
+                .requestMatchers("/api/v1/auth/login", "/api/v1/auth/register/**").permitAll()
                 // Public read-only REST endpoints
                 .requestMatchers(HttpMethod.GET, "/api/v1/venues/**").permitAll()
                 // Venue / slot management needs an owner or admin token
-                .requestMatchers(HttpMethod.POST, "/api/v1/venues/**").hasAnyRole("OWNER", "ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/v1/venues/**").hasAnyRole("OWNER", "ADMIN")
-                .requestMatchers(HttpMethod.PATCH, "/api/v1/venues/**").hasAnyRole("OWNER", "ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/v1/venues/**").hasAnyRole("OWNER", "ADMIN")
+                .requestMatchers("/api/v1/venues/**").hasAnyRole("OWNER", "ADMIN")
                 // Only admins may hard-delete a booking
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/bookings/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

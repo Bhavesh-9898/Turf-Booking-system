@@ -22,10 +22,14 @@ public class BookingService {
 
     private final BookingRepository bookingRepository;
     private final TimeSlotRepository timeSlotRepository;
+    private final NotificationService notificationService;
 
-    public BookingService(BookingRepository bookingRepository, TimeSlotRepository timeSlotRepository) {
+    public BookingService(BookingRepository bookingRepository,
+                          TimeSlotRepository timeSlotRepository,
+                          NotificationService notificationService) {
         this.bookingRepository = bookingRepository;
         this.timeSlotRepository = timeSlotRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -46,6 +50,14 @@ public class BookingService {
         try {
             Booking booking = new Booking(user, slot);
             Booking saved = bookingRepository.saveAndFlush(booking);
+            String message = String.format(
+                "Booking confirmed: %s on %s from %s to %s.",
+                slot.getVenue().getName(),
+                slot.getSlotDate(),
+                slot.getStartTime(),
+                slot.getEndTime()
+            );
+            notificationService.create(user, message, saved.getId());
             return BookingResponse.from(saved);
         } catch (DataIntegrityViolationException ex) {
             // Database unique constraint (uq_active_slot_booking) caught a concurrent double-booking

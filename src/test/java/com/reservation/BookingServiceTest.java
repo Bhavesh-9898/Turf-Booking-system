@@ -3,6 +3,7 @@ package com.reservation;
 import com.reservation.dto.BookingResponse;
 import com.reservation.entity.*;
 import com.reservation.exception.SlotAlreadyBookedException;
+import com.reservation.repository.NotificationRepository;
 import com.reservation.repository.TimeSlotRepository;
 import com.reservation.repository.UserRepository;
 import com.reservation.repository.VenueRepository;
@@ -28,6 +29,7 @@ class BookingServiceTest {
     @Autowired private UserRepository userRepository;
     @Autowired private VenueRepository venueRepository;
     @Autowired private TimeSlotRepository timeSlotRepository;
+    @Autowired private NotificationRepository notificationRepository;
 
     @Test
     void shouldPreventDoubleBookingAndAllowRebookAfterCancel() {
@@ -55,6 +57,12 @@ class BookingServiceTest {
         // 1. User 1 books successfully
         BookingResponse booking1 = bookingService.bookSlot(slot.getId(), user1);
         assertEquals(BookingStatus.CONFIRMED, booking1.status());
+
+        // Confirmation notification must go to the booking user, not the venue owner
+        var user1Notifications = notificationRepository.findByUserOrderByCreatedAtDesc(user1);
+        assertEquals(1, user1Notifications.size());
+        assertEquals(booking1.id(), user1Notifications.get(0).getRelatedBookingId());
+        assertTrue(notificationRepository.findByUserOrderByCreatedAtDesc(owner).isEmpty());
 
         // 2. User 2 attempts to book the same slot -> throws SlotAlreadyBookedException
         assertThrows(SlotAlreadyBookedException.class, () -> bookingService.bookSlot(slot.getId(), user2));

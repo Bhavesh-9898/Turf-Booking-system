@@ -46,6 +46,7 @@
                                    action="${pageContext.request.contextPath}/admin/slots">
                             <input type="hidden" name="venueId" value="${selectedVenueId}"/>
                             <input type="hidden" name="slotDate" value="${selectedDate}"/>
+                            <form:errors path="slotDate" cssClass="text-danger small d-block"/>
                             <div class="row g-2">
                                 <div class="col-6">
                                     <label class="form-label small mb-1" for="startHour">Start Hour</label>

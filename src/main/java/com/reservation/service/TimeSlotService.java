@@ -55,6 +55,12 @@ public class TimeSlotService {
     public List<TimeSlotResponse> generateHourlySlots(Long venueId, GenerateSlotsRequest request, User actor) {
         Venue venue = venueService.getVenueEntity(venueId);
         venueService.assertCanManage(venue, actor);
+        if (request.slotDate() == null) {
+            throw new BusinessRuleException("Slot date is required.");
+        }
+        if (request.slotDate().isBefore(LocalDate.now())) {
+            throw new BusinessRuleException("Cannot generate slots on a past date.");
+        }
         validateHours(request.startHour(), request.endHour());
 
         List<TimeSlot> created = new ArrayList<>();

@@ -15,8 +15,8 @@
     <artifactId>turf-desk-reservation</artifactId>
     <version>1.0.0</version>
     <packaging>war</packaging>
-    <name>Turf &amp; Co-Working Desk Reservation System</name>
-    <description>Hourly slot booking system for local sports turfs and study cafes</description>
+    <name>Turf Reservation System</name>
+    <description>Hourly slot booking system for local sports turfs</description>
 
     <properties>
         <java.version>17</java.version>

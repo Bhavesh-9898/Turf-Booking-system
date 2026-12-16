@@ -8,7 +8,7 @@
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-center flex-wrap">
             <div>
-                <span class="badge ${venue.type() == 'TURF' ? 'bg-success' : 'bg-info text-dark'} mb-2">
+                <span class="badge bg-success mb-2">
                     <c:out value="${venue.typeLabel()}"/>
                 </span>
                 <h2 class="mb-1"><c:out value="${venue.name()}"/></h2>

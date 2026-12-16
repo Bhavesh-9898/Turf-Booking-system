@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Turf Reservation System - Documentation</title>
+<style>
+@page { size: A4; margin: 18mm 15mm 18mm 15mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: 'Segoe UI', Arial, sans-serif; color: #1f2937; font-size: 10.3pt; line-height: 1.55; margin: 0; }
+.cover { page-break-after: always; min-height: 245mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: linear-gradient(135deg, #0f4c3a 0%, #146c52 55%, #1c8a68 100%); color: #fff; padding: 30mm 15mm; border-radius: 0; }
+.cover-badge { letter-spacing: 4px; font-size: 10pt; font-weight: 700; border: 1px solid rgba(255,255,255,.65); padding: 6px 18px; border-radius: 999px; margin-bottom: 18mm; }
+.cover h1 { font-size: 30pt; line-height: 1.2; margin: 0 0 6mm; max-width: 170mm; font-weight: 800; }
+.cover h2 { font-size: 16pt; font-weight: 400; margin: 0 0 22mm; color: #d1fae5; }
+.cover-meta p { margin: 3px 0; font-size: 10.5pt; color: #ecfdf5; }
+.cover-meta strong { color: #fff; }
+h1 { font-size: 20pt; color: #0f4c3a; border-bottom: 3px solid #146c52; padding-bottom: 4px; margin: 0 0 12px; page-break-after: avoid; }
+h2 { font-size: 15pt; color: #0f4c3a; margin: 20px 0 8px; border-bottom: 1px solid #d1d5db; padding-bottom: 3px; page-break-after: avoid; }
+h3 { font-size: 12.2pt; color: #14532d; margin: 15px 0 6px; page-break-after: avoid; }
+h4 { font-size: 11pt; color: #166534; margin: 12px 0 5px; page-break-after: avoid; }
+p { margin: 6px 0 9px; }
+ul, ol { margin: 6px 0 10px 0; padding-left: 22px; }
+li { margin: 3px 0; }
+a { color: #0f766e; text-decoration: none; }
+code { font-family: Consolas, 'Courier New', monospace; font-size: 8.9pt; background: #f1f5f9; color: #0f172a; padding: 1px 4px; border-radius: 3px; border: 1px solid #e2e8f0; }
+pre.code { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px; font-size: 8.2pt; line-height: 1.45; overflow-x: hidden; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; margin: 8px 0 12px; border-left: 4px solid #14b8a6; }
+pre.code code { background: transparent; border: 0; color: inherit; padding: 0; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 13px; font-size: 8.9pt; page-break-inside: auto; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+th { background: #0f4c3a; color: #fff; text-align: left; padding: 6px 7px; border: 1px solid #0f4c3a; font-weight: 600; }
+td { padding: 5px 7px; border: 1px solid #cbd5e1; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #f8fafc; }
+blockquote { margin: 8px 0 12px; padding: 8px 12px; background: #ecfdf5; border-left: 4px solid #10b981; color: #065f46; border-radius: 0 5px 5px 0; }
+hr { border: 0; border-top: 1px solid #cbd5e1; margin: 16px 0; }
+h1, h2, h3 { break-after: avoid; }
+/* TOC section special spacing */
+h2#table-of-contents + ol { columns: 1; }
+</style>
+</head>
+<body>
+<section class="cover">
+  <div class="cover-badge">PROJECT DOCUMENTATION</div>
+  <h1>Turf Reservation System</h1>
+  <h2>Project Documentation</h2>
+  <div class="cover-meta"><p><strong>Version:</strong> 1.0.0</p><p><strong>Application:</strong> TurfDesk (<code>turf-desk-reservation</code>)</p><p><strong>Document date:</strong> 15 December 2026</p><p><strong>Stack:</strong> Spring Boot 3.3.5, Spring MVC + JSP/JSTL, Spring Data JPA, Spring Security + JWT, MySQL 8</p></div>
+</section>
+<h2 id="table-of-contents">Table of Contents</h2><ol><li><a href="#1-introduction">Introduction</a></li><li><a href="#2-key-features">Key Features</a></li><li><a href="#3-technology-stack">Technology Stack</a></li><li><a href="#4-system-architecture">System Architecture</a></li><li><a href="#5-project-structure">Project Structure</a></li><li><a href="#6-database-design">Database Design</a></li><li><a href="#7-roles-demo-accounts-and-access-control">Roles, Demo Accounts and Access Control</a></li><li><a href="#8-security">Security</a></li><li><a href="#9-web-interface">Web Interface</a></li><li><a href="#10-rest-api-reference">REST API Reference</a></li><li><a href="#11-notification-subsystem">Notification Subsystem</a></li><li><a href="#12-validation-and-business-rules">Validation and Business Rules</a></li><li><a href="#13-configuration">Configuration</a></li><li><a href="#14-installation-and-running">Installation and Running</a></li><li><a href="#15-testing-and-postman-collection">Testing and Postman Collection</a></li><li><a href="#16-troubleshooting">Troubleshooting</a></li><li><a href="#17-future-enhancements">Future Enhancements</a></li></ol><hr/><h2 id="1-introduction">1. Introduction</h2><p>TurfDesk is a full-stack web application and REST API for booking hourly sports-turf slots. Venue owners publish venues and generate hourly slots; customers browse and search venues, reserve available slots, cancel bookings, and receive notifications. Administrators manage venues, slots and bookings across the whole platform.</p><p>The project demonstrates a layered Spring Boot architecture:</p><ul><li>Browser-facing server-rendered pages (JSP + JSTL + Bootstrap 5)</li><li>Stateless JSON REST API secured with JWT Bearer tokens</li><li>Session-based form login with CSRF protection for web pages</li><li>MySQL persistence through Spring Data JPA/Hibernate</li><li>Transactional business rules with concurrency-safe double-booking prevention</li></ul><hr/><h2 id="2-key-features">2. Key Features</h2><h3 id="customer-user">Customer (USER)</h3><ul><li>Register, log in and log out.</li><li>Browse active venues and filter by type/city.</li><li>View hourly slots for a selected date with live availability.</li><li>Book an available slot and cancel an existing booking.</li><li>View all personal bookings.</li><li>Receive booking-confirmation notifications immediately on booking and reminder</li></ul><p>notifications ~30 minutes before a confirmed slot starts.</p><ul><li>Notification page with unread badge, mark-as-read and mark-all-as-read actions.</li></ul><h3 id="venue-owner-owner">Venue Owner (OWNER)</h3><ul><li>Everything a customer can do.</li><li>Owner dashboard listing own venues and reservations for those venues.</li><li>Create, edit and delete own venues (delete is blocked when bookings exist).</li><li>Generate hourly slots in bulk for a venue/date/hour range.</li><li>Manage venue details; deactivate venues to hide them from public search.</li></ul><h3 id="administrator-admin">Administrator (ADMIN)</h3><ul><li>All owner capabilities.</li><li>Admin venue list including inactive venues with filters.</li><li>Create, edit, delete, activate/deactivate any venue.</li><li>Full CRUD for individual time slots plus bulk slot generation.</li><li>View all bookings and cancel any booking.</li><li>Hard-delete bookings.</li><li>Access to admin-only routes (<code>/admin/**</code>).</li></ul><h3 id="platform">Platform</h3><ul><li>Spring Boot 3.3.5, packaged as a deployable WAR and runnable with embedded Tomcat.</li><li>MySQL 8 database schema auto-initialized from <code>schema.sql</code>.</li><li>Idempotent demo-data seeding on startup.</li><li>Bean Validation on forms and REST payloads.</li><li>Consistent JSON error responses with HTTP status codes.</li><li>Global <code>@ControllerAdvice</code> for API errors and unread-notification badge count.</li></ul><hr/><h2 id="3-technology-stack">3. Technology Stack</h2><table><thead><tr><th>Layer</th><th>Technology</th></tr></thead><tbody><tr><td>Framework</td><td>Spring Boot 3.3.5</td></tr><tr><td>Build</td><td>Apache Maven (<code>pom.xml</code>, Maven Wrapper <code>mvnw</code> / <code>mvnw.cmd</code>)</td></tr><tr><td>Packaging</td><td>WAR (also executable via embedded Tomcat)</td></tr><tr><td>Web MVC</td><td>Spring MVC, JSP, JSTL (Jakarta Tags), Spring Security Taglibs</td></tr><tr><td>Frontend styling</td><td>Bootstrap 5.3.3 (CDN)</td></tr><tr><td>Persistence</td><td>Spring Data JPA, Hibernate 6</td></tr><tr><td>Database</td><td>MySQL 8 (H2 in MySQL mode for tests)</td></tr><tr><td>Security</td><td>Spring Security 6, BCrypt, JJWT 0.12.5 (HS256)</td></tr><tr><td>Validation</td><td>Jakarta Bean Validation (<code>@Valid</code>, <code>@NotBlank</code>, <code>@Email</code>, etc.)</td></tr><tr><td>Scheduling</td><td>Spring <code>@Scheduled</code></td></tr><tr><td>Logging</td><td>SLF4J / Logback</td></tr><tr><td>Testing</td><td>JUnit 5, Spring Boot Test</td></tr><tr><td>API testing</td><td>Postman collection in <code>docs/TurfDesk.postman_collection.json</code></td></tr></tbody></table><p><strong>Requirements:</strong> Java 17 or newer (tested with Java 24) and MySQL 8.x running on <code>localhost:3306</code>.</p><hr/><h2 id="4-system-architecture">4. System Architecture</h2><h3 id="layered-architecture">Layered architecture</h3><pre class="code"><code>Browser / API client
+        |
+        v
++----------------------------------------------+
+| Security Filter Chain                         |
+|  /api/** -&gt; stateless JWT chain               |
+|  web     -&gt; session form-login chain + CSRF   |
+|  JwtAuthenticationFilter on both              |
++----------------------------------------------+
+        |
+        v
++----------------------------------------------+
+| Controllers                                   |
+|  API: AuthRestController, VenueRestController,|
+|       BookingRestController                   |
+|  Web: HomeController, AuthController,         |
+|       BookingWebController, OwnerWebController,|
+|       AdminWebController,                     |
+|       NotificationWebController               |
+|  Advice: GlobalExceptionHandler,              |
+|          GlobalModelAttributes                |
++----------------------------------------------+
+        |
+        v
++----------------------------------------------+
+| Services                                      |
+|  UserService, VenueService, TimeSlotService,  |
+|  BookingService, NotificationService          |
++----------------------------------------------+
+        |
+        v
++----------------------------------------------+
+| Repositories (Spring Data JPA)                |
+|  User, Venue, TimeSlot, Booking, Notification |
++----------------------------------------------+
+        |
+        v
++----------------------------------------------+
+| MySQL 8 database (turf_desk_db)               |
++----------------------------------------------+
+
+Background: NotificationScheduler -&gt; BookingRepository / NotificationRepository
+Views:      JSP files -&gt; WEB-INF/jsp/*.jsp</code></pre><p>All requests follow the <strong>controller → service → repository</strong> pattern. DTOs isolate the API/form contract from JPA entities.</p><hr/><h2 id="5-project-structure">5. Project Structure</h2><pre class="code"><code>Turf_Project/
+├── pom.xml
+├── mvnw, mvnw.cmd, .mvn/
+├── app.log
+├── README.md
+├── docs/
+│   ├── TurfDesk.postman_collection.json
+│   ├── TurfDesk-Documentation.md
+│   ├── TurfDesk-Documentation.html
+│   └── TurfDesk-Documentation.pdf
+├── sql/
+│   └── turf_desk_sample_data.sql
+└── src/
+    ├── main/
+    │   ├── java/com/reservation/
+    │   │   ├── TurfDeskApplication.java
+    │   │   ├── config/
+    │   │   │   ├── CustomUserDetailsService.java
+    │   │   │   ├── DataSeeder.java
+    │   │   │   ├── NotificationScheduler.java
+    │   │   │   └── SecurityConfig.java
+    │   │   ├── controller/
+    │   │   │   ├── api/
+    │   │   │   │   ├── AuthRestController.java
+    │   │   │   │   ├── BookingRestController.java
+    │   │   │   │   └── VenueRestController.java
+    │   │   │   └── web/
+    │   │   │       ├── AdminWebController.java
+    │   │   │       ├── AuthController.java
+    │   │   │       ├── BookingWebController.java
+    │   │   │       ├── GlobalModelAttributes.java
+    │   │   │       ├── HomeController.java
+    │   │   │       ├── NotificationWebController.java
+    │   │   │       └── OwnerWebController.java
+    │   │   ├── dto/
+    │   │   │   ├── ApiErrorResponse.java
+    │   │   │   ├── AuthResponse.java
+    │   │   │   ├── BookingResponse.java
+    │   │   │   ├── CreateBookingRequest.java
+    │   │   │   ├── CreateVenueRequest.java
+    │   │   │   ├── GenerateSlotsRequest.java
+    │   │   │   ├── LoginRequest.java
+    │   │   │   ├── RegisterRequest.java
+    │   │   │   ├── SlotForm.java
+    │   │   │   ├── TimeSlotResponse.java
+    │   │   │   ├── UserProfileResponse.java
+    │   │   │   ├── VenueForm.java
+    │   │   │   └── VenueResponse.java
+    │   │   ├── entity/
+    │   │   │   ├── Booking.java
+    │   │   │   ├── BookingStatus.java
+    │   │   │   ├── Notification.java
+    │   │   │   ├── Role.java
+    │   │   │   ├── TimeSlot.java
+    │   │   │   ├── User.java
+    │   │   │   ├── Venue.java
+    │   │   │   └── VenueType.java
+    │   │   ├── exception/
+    │   │   │   ├── BusinessRuleException.java
+    │   │   │   ├── GlobalExceptionHandler.java
+    │   │   │   ├── ResourceNotFoundException.java
+    │   │   │   ├── SlotAlreadyBookedException.java
+    │   │   │   └── UnauthorizedActionException.java
+    │   │   ├── repository/
+    │   │   │   ├── BookingRepository.java
+    │   │   │   ├── NotificationRepository.java
+    │   │   │   ├── TimeSlotRepository.java
+    │   │   │   ├── UserRepository.java
+    │   │   │   └── VenueRepository.java
+    │   │   ├── security/
+    │   │   │   ├── JwtAuthenticationFilter.java
+    │   │   │   ├── JwtService.java
+    │   │   │   ├── RestAccessDeniedHandler.java
+    │   │   │   └── RestAuthenticationEntryPoint.java
+    │   │   └── service/
+    │   │       ├── BookingService.java
+    │   │       ├── NotificationService.java
+    │   │       ├── TimeSlotService.java
+    │   │       ├── UserService.java
+    │   │       └── VenueService.java
+    │   └── resources/
+    │       ├── application.properties
+    │       ├── messages.properties
+    │       └── schema.sql
+    │   └── webapp/WEB-INF/jsp/
+    │       ├── admin/ (bookings.jsp, slot-form.jsp, slots.jsp, venues.jsp)
+    │       ├── includes/ (header.jsp, footer.jsp)
+    │       ├── index.jsp
+    │       ├── login.jsp
+    │       ├── my-bookings.jsp
+    │       ├── notifications.jsp
+    │       ├── owner-dashboard.jsp
+    │       ├── register.jsp
+    │       ├── venue-detail.jsp
+    │       └── venue-form.jsp
+    └── test/
+        ├── java/com/reservation/
+        │   ├── BookingServiceTest.java
+        │   └── JwtServiceTest.java
+        └── resources/application-test.properties</code></pre><hr/><h2 id="6-database-design">6. Database Design</h2><h3 id="tables">Tables</h3><h4 id="users"><code>users</code></h4><p>Unified account table for all roles (<code>USER</code>, <code>OWNER</code>, <code>ADMIN</code>).</p><table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody><tr><td><code>id</code></td><td>BIGINT</td><td>PK, AUTO_INCREMENT</td></tr><tr><td><code>name</code></td><td>VARCHAR(100)</td><td>NOT NULL</td></tr><tr><td><code>email</code></td><td>VARCHAR(150)</td><td>NOT NULL, UNIQUE</td></tr><tr><td><code>password_hash</code></td><td>VARCHAR(255)</td><td>NOT NULL (BCrypt)</td></tr><tr><td><code>role</code></td><td>VARCHAR(20)</td><td>NOT NULL, DEFAULT <code>USER</code>, CHECK in (<code>USER</code>,<code>OWNER</code>,<code>ADMIN</code>)</td></tr><tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>NOT NULL, DEFAULT CURRENT_TIMESTAMP</td></tr></tbody></table><h4 id="venues"><code>venues</code></h4><table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody><tr><td><code>id</code></td><td>BIGINT</td><td>PK, AUTO_INCREMENT</td></tr><tr><td><code>owner_id</code></td><td>BIGINT</td><td>NOT NULL, FK → <code>users(id)</code></td></tr><tr><td><code>name</code></td><td>VARCHAR(150)</td><td>NOT NULL</td></tr><tr><td><code>type</code></td><td>VARCHAR(30)</td><td>NOT NULL, CHECK in (<code>TURF</code>, <code>TURF</code>)</td></tr><tr><td><code>address</code></td><td>VARCHAR(255)</td><td>NOT NULL</td></tr><tr><td><code>city</code></td><td>VARCHAR(100)</td><td>NOT NULL</td></tr><tr><td><code>hourly_rate</code></td><td>DECIMAL(10,2)</td><td>NOT NULL</td></tr><tr><td><code>description</code></td><td>TEXT</td><td>nullable</td></tr><tr><td><code>is_active</code></td><td>BOOLEAN</td><td>NOT NULL, DEFAULT TRUE</td></tr><tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>NOT NULL, DEFAULT CURRENT_TIMESTAMP</td></tr></tbody></table><blockquote>Note: the Java enum <code>VenueType</code> currently exposes <code>TURF</code> (&quot;Sports Turf&quot;). The CHECK constraint mirrors the <code>VenueType</code> enum, which currently contains only <code>TURF</code>.</blockquote><h4 id="time_slots"><code>time_slots</code></h4><table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody><tr><td><code>id</code></td><td>BIGINT</td><td>PK, AUTO_INCREMENT</td></tr><tr><td><code>venue_id</code></td><td>BIGINT</td><td>NOT NULL, FK → <code>venues(id)</code> ON DELETE CASCADE</td></tr><tr><td><code>slot_date</code></td><td>DATE</td><td>NOT NULL</td></tr><tr><td><code>start_time</code></td><td>TIME</td><td>NOT NULL</td></tr><tr><td><code>end_time</code></td><td>TIME</td><td>NOT NULL</td></tr><tr><td><code>price</code></td><td>DECIMAL(10,2)</td><td>NOT NULL</td></tr><tr><td>—</td><td>UNIQUE</td><td><code>uq_venue_date_start (venue_id, slot_date, start_time)</code></td></tr></tbody></table><h4 id="bookings"><code>bookings</code></h4><table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody><tr><td><code>id</code></td><td>BIGINT</td><td>PK, AUTO_INCREMENT</td></tr><tr><td><code>user_id</code></td><td>BIGINT</td><td>NOT NULL, FK → <code>users(id)</code> (booking customer)</td></tr><tr><td><code>slot_id</code></td><td>BIGINT</td><td>NOT NULL, FK → <code>time_slots(id)</code></td></tr><tr><td><code>status</code></td><td>VARCHAR(20)</td><td>NOT NULL, DEFAULT <code>CONFIRMED</code>, CHECK in (<code>CONFIRMED</code>,<code>CANCELLED</code>)</td></tr><tr><td><code>active_lock</code></td><td>TINYINT</td><td>generated STORED column: <code>IF(status=&#x27;CONFIRMED&#x27;, 1, NULL)</code></td></tr><tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>NOT NULL, DEFAULT CURRENT_TIMESTAMP</td></tr><tr><td><code>cancelled_at</code></td><td>TIMESTAMP</td><td>nullable</td></tr><tr><td>—</td><td>UNIQUE</td><td><code>uq_active_slot_booking (slot_id, active_lock)</code></td></tr></tbody></table><h4 id="notifications"><code>notifications</code></h4><table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody><tr><td><code>id</code></td><td>BIGINT</td><td>PK, AUTO_INCREMENT</td></tr><tr><td><code>user_id</code></td><td>BIGINT</td><td>NOT NULL, FK → <code>users(id)</code> (recipient)</td></tr><tr><td><code>message</code></td><td>VARCHAR(500)</td><td>NOT NULL</td></tr><tr><td><code>is_read</code></td><td>BOOLEAN</td><td>NOT NULL, DEFAULT FALSE</td></tr><tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>NOT NULL, DEFAULT CURRENT_TIMESTAMP</td></tr><tr><td><code>related_booking_id</code></td><td>BIGINT</td><td>nullable</td></tr></tbody></table><h3 id="entity-relationships">Entity relationships</h3><pre class="code"><code>User (1) ───&lt; Venue (owner)          (User.venues / Venue.owner)
+User (1) ───&lt; Booking (customer)     (User.bookings / Booking.user)
+User (1) ───&lt; Notification (recipient)
+Venue (1) ───&lt; TimeSlot              (Venue.slots / TimeSlot.venue)
+TimeSlot (1) ───&lt; Booking            (TimeSlot.bookings / Booking.slot)
+Notification.relatedBookingId -&gt; Booking.id (logical reference, no FK)</code></pre><h3 id="double-booking-prevention">Double-booking prevention</h3><p>The core business rule is enforced at two levels:</p><ol><li><strong>Service level:</strong> <code>BookingService.bookSlot()</code> locks the time slot row with a pessimistic write lock (<code>SELECT ... FOR UPDATE</code>), checks whether the slot is already confirmed, and rejects it with <code>SlotAlreadyBookedException</code>.</li><li><strong>Database level:</strong> <code>bookings.active_lock</code> is a generated column equal to <code>1</code> for <code>CONFIRMED</code> bookings and <code>NULL</code> for <code>CANCELLED</code> bookings. The unique index on <code>(slot_id, active_lock)</code> allows multiple <code>NULL</code> values but only one <code>(slot_id, 1)</code>, making concurrent double-booking impossible. A <code>DataIntegrityViolationException</code> is translated to the same conflict error.</li></ol><p>Cancelling a booking sets status to <code>CANCELLED</code> and <code>cancelled_at</code>, causing <code>active_lock</code> to become <code>NULL</code> and freeing the slot for re-booking.</p><h3 id="schema-initialization-and-seeding">Schema initialization and seeding</h3><ul><li><code>src/main/resources/schema.sql</code> is executed on every startup</li></ul><p>(<code>spring.sql.init.mode=always</code>) and uses <code>CREATE TABLE IF NOT EXISTS</code>.</p><ul><li><code>sql/turf_desk_sample_data.sql</code> provides the same schema plus 25 sample venues across</li></ul><p>Maharashtra, 25 owners, an admin, a demo user, hourly slots and a sample booking.</p><ul><li><code>DataSeeder</code> (active outside the <code>test</code> profile) idempotently ensures the demo</li></ul><p>accounts, one venue with today/tomorrow slots and one demo booking.</p><hr/><h2 id="7-roles-demo-accounts-and-access-control">7. Roles, Demo Accounts and Access Control</h2><p>All demo passwords are <code>password123</code>.</p><table><thead><tr><th>Role</th><th>Email</th><th>Permissions</th></tr></thead><tbody><tr><td>ADMIN</td><td><code>admin@example.com</code></td><td>Everything: all venues/slots/bookings, admin pages, owner pages</td></tr><tr><td>OWNER</td><td><code>owner@example.com</code> (also <code>owner2@example.com</code> … <code>owner25@example.com</code> in sample SQL)</td><td>Manage own venues and slots, view reservations for own venues, book/cancel own bookings</td></tr><tr><td>USER</td><td><code>user@example.com</code></td><td>Browse/search venues, book/cancel slots, own bookings, notifications</td></tr></tbody></table><p>Registration via <code>/register</code> or <code>POST /api/v1/auth/register</code> supports <code>USER</code> and <code>OWNER</code> only; <code>ADMIN</code> cannot be self-registered.</p><h3 id="access-matrix">Access matrix</h3><table><thead><tr><th>Resource / Action</th><th>Public</th><th>USER</th><th>OWNER</th><th>ADMIN</th></tr></thead><tbody><tr><td><code>/</code>, <code>/venues/**</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td><code>GET /api/v1/venues/**</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td><code>POST /api/v1/auth/**</code> (login/register)</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td><code>/bookings/my</code>, <code>POST /bookings/book</code></td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td><code>/notifications/**</code></td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td><code>/api/v1/bookings/**</code> (create/my/get/cancel)</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td><code>DELETE /api/v1/bookings/{id}</code></td><td>No</td><td>No</td><td>No</td><td>Yes</td></tr><tr><td><code>/owner/**</code></td><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td><code>POST/PUT/DELETE /api/v1/venues/**</code></td><td>No</td><td>No</td><td>Yes (own)</td><td>Yes</td></tr><tr><td><code>/admin/**</code></td><td>No</td><td>No</td><td>No</td><td>Yes</td></tr><tr><td><code>/api/v1/admin/**</code></td><td>No</td><td>No</td><td>No</td><td>Yes</td></tr></tbody></table><p>Ownership checks are also enforced in services (e.g. an owner can only edit or delete their own venue; only the booker, venue owner or admin may view or cancel a booking).</p><hr/><h2 id="8-security">8. Security</h2><h3 id="two-security-filter-chains-securityconfig">Two security filter chains (<code>SecurityConfig</code>)</h3><ol><li><strong>API chain (<code>/api/**</code>, order 1):</strong> - Stateless (<code>SessionCreationPolicy.STATELESS</code>) - CSRF disabled - JSON <code>401</code>/<code>403</code> responses via <code>RestAuthenticationEntryPoint</code> and <code>RestAccessDeniedHandler</code> - Public: <code>POST /api/v1/auth/login</code>, <code>POST /api/v1/auth/register</code>, <code>GET /api/v1/venues/**</code> - Writes to venues require <code>OWNER</code>/<code>ADMIN</code>; booking hard-delete requires <code>ADMIN</code>; <code>/api/v1/admin/**</code> requires <code>ADMIN</code>; everything else requires authentication - <code>JwtAuthenticationFilter</code> runs before <code>UsernamePasswordAuthenticationFilter</code></li></ol><ol><li><strong>Web chain (everything else, order 2):</strong> - Session-based form login at <code>/login</code> with <code>email</code>/<code>password</code> parameters - Role-based success redirect: ADMIN → <code>/admin/venues</code>, OWNER → <code>/owner/dashboard</code>, USER → <code>/</code> - CSRF enabled; JSP POST forms include hidden <code>_csrf</code> fields - Logout: <code>POST /logout</code> → redirect <code>/?logout</code> - Public: <code>/</code>, <code>/login</code>, <code>/register</code>, <code>/venues/**</code>, static assets, <code>/error</code> - <code>/admin/**</code> requires <code>ADMIN</code>; <code>/owner/**</code> requires <code>OWNER</code> or <code>ADMIN</code> - JWT filter also runs, so a Bearer token can authenticate web requests</li></ol><h3 id="jwt-details-jwtservice">JWT details (<code>JwtService</code>)</h3><ul><li>Algorithm: HS256 with a secret of at least 32 bytes (<code>app.jwt.secret</code>).</li><li>Default lifetime: 24 hours (<code>app.jwt.expiration-ms=86400000</code>).</li><li>Claims:</li><li><code>sub</code> — user email</li><li><code>uid</code> — user id</li><li><code>name</code> — display name</li><li><code>role</code> — <code>USER</code>, <code>OWNER</code> or <code>ADMIN</code></li><li><code>iat</code>, <code>exp</code> — issued-at and expiry timestamps</li><li>Validation checks signature, expiry and that the token subject matches the loaded user.</li><li>Logout for JWT is client-side (discard token); server returns a confirmation message.</li></ul><h3 id="password-storage">Password storage</h3><p>Passwords are hashed with <code>BCryptPasswordEncoder</code>. Password hashes are never returned by API responses.</p><h3 id="csrf">CSRF</h3><p>Web forms (login, logout, booking, cancel, venue/slot forms, notification mark-as-read forms) include the hidden <code>_csrf</code> parameter. API routes under <code>/api/**</code> are exempt.</p><hr/><h2 id="9-web-interface">9. Web Interface</h2><p>Server-rendered JSP pages use Bootstrap 5.3.3, a shared header/footer, alerts for flash messages (<code>successMessage</code>, <code>errorMessage</code>) and a navbar with role-aware links and an unread-notification badge.</p><table><thead><tr><th>URL</th><th>Access</th><th>Description</th></tr></thead><tbody><tr><td><code>GET /</code></td><td>Public</td><td>Venue list with filters by type and city</td></tr><tr><td><code>GET /venues/{id}?date=YYYY-MM-DD</code></td><td>Public</td><td>Venue details and hourly slots for selected date; book button for authenticated users</td></tr><tr><td><code>GET /login</code></td><td>Public</td><td>Login form</td></tr><tr><td><code>POST /login</code></td><td>Public</td><td>Authenticate (form login)</td></tr><tr><td><code>GET /register</code></td><td>Public</td><td>Registration form</td></tr><tr><td><code>POST /register</code></td><td>Public</td><td>Register USER/OWNER account</td></tr><tr><td><code>POST /logout</code></td><td>Authenticated</td><td>Logout</td></tr><tr><td><code>GET /bookings/my</code></td><td>Authenticated</td><td>Current user&#x27;s bookings with cancel action</td></tr><tr><td><code>POST /bookings/book</code></td><td>Authenticated</td><td>Book a slot (<code>slotId</code>, <code>venueId</code>, <code>date</code>)</td></tr><tr><td><code>POST /bookings/{id}/cancel</code></td><td>Authenticated</td><td>Cancel own/owned booking</td></tr><tr><td><code>GET /notifications</code></td><td>Authenticated</td><td>List notifications with unread count</td></tr><tr><td><code>POST /notifications/{id}/read</code></td><td>Authenticated</td><td>Mark one notification as read</td></tr><tr><td><code>POST /notifications/read-all</code></td><td>Authenticated</td><td>Mark all notifications as read</td></tr><tr><td><code>GET /owner/dashboard</code></td><td>OWNER/ADMIN</td><td>Own venues, slot generator and reservations</td></tr><tr><td><code>GET /owner/venues/new</code></td><td>OWNER/ADMIN</td><td>Create venue form</td></tr><tr><td><code>POST /owner/venues</code></td><td>OWNER/ADMIN</td><td>Create venue</td></tr><tr><td><code>GET /owner/venues/{id}/edit</code></td><td>OWNER/ADMIN</td><td>Edit venue form</td></tr><tr><td><code>POST /owner/venues/{id}</code></td><td>OWNER/ADMIN</td><td>Update venue</td></tr><tr><td><code>POST /owner/venues/{id}/delete</code></td><td>OWNER/ADMIN</td><td>Delete venue if no bookings</td></tr><tr><td><code>POST /owner/venues/{id}/slots</code></td><td>OWNER/ADMIN</td><td>Bulk generate hourly slots</td></tr><tr><td><code>GET /admin/venues</code></td><td>ADMIN</td><td>Venue list with filters (including inactive)</td></tr><tr><td><code>GET /admin/venues/new</code></td><td>ADMIN</td><td>Create venue form</td></tr><tr><td><code>POST /admin/venues</code></td><td>ADMIN</td><td>Create venue</td></tr><tr><td><code>GET /admin/venues/{id}/edit</code></td><td>ADMIN</td><td>Edit venue form</td></tr><tr><td><code>POST /admin/venues/{id}</code></td><td>ADMIN</td><td>Update venue</td></tr><tr><td><code>POST /admin/venues/{id}/delete</code></td><td>ADMIN</td><td>Delete venue if no bookings</td></tr><tr><td><code>POST /admin/venues/{id}/toggle</code></td><td>ADMIN</td><td>Activate/deactivate venue</td></tr><tr><td><code>GET /admin/slots?venueId=&amp;date=</code></td><td>ADMIN</td><td>Slot list and bulk generation form</td></tr><tr><td><code>POST /admin/slots</code></td><td>ADMIN</td><td>Create single slot</td></tr><tr><td><code>GET /admin/slots/{id}/edit</code></td><td>ADMIN</td><td>Edit slot form</td></tr><tr><td><code>POST /admin/slots/{id}</code></td><td>ADMIN</td><td>Update slot</td></tr><tr><td><code>POST /admin/slots/{id}/delete</code></td><td>ADMIN</td><td>Delete slot if no booking history</td></tr><tr><td><code>POST /admin/slots/generate</code></td><td>ADMIN</td><td>Bulk generate hourly slots</td></tr><tr><td><code>GET /admin/bookings</code></td><td>ADMIN</td><td>All bookings list</td></tr><tr><td><code>POST /admin/bookings/{id}/cancel</code></td><td>ADMIN</td><td>Cancel any booking</td></tr></tbody></table><h3 id="jsp-pages">JSP pages</h3><table><thead><tr><th>File</th><th>Purpose</th></tr></thead><tbody><tr><td><code>includes/header.jsp</code></td><td>HTML head, navbar, role links, notification badge, alerts, container start</td></tr><tr><td><code>includes/footer.jsp</code></td><td>Container close, Bootstrap JS bundle</td></tr><tr><td><code>index.jsp</code></td><td>Venue search/browse</td></tr><tr><td><code>venue-detail.jsp</code></td><td>Venue info, date selector, slot cards and booking form</td></tr><tr><td><code>login.jsp</code></td><td>Login form and demo credentials hint</td></tr><tr><td><code>register.jsp</code></td><td>Registration form</td></tr><tr><td><code>my-bookings.jsp</code></td><td>User booking table with cancel forms</td></tr><tr><td><code>notifications.jsp</code></td><td>Notification table with unread badges and read actions</td></tr><tr><td><code>owner-dashboard.jsp</code></td><td>Owner venue and reservation management</td></tr><tr><td><code>venue-form.jsp</code></td><td>Shared admin/owner venue create/edit form</td></tr><tr><td><code>admin/venues.jsp</code></td><td>Admin venue list</td></tr><tr><td><code>admin/slots.jsp</code></td><td>Admin slot list and generation</td></tr><tr><td><code>admin/slot-form.jsp</code></td><td>Admin slot create/edit form</td></tr><tr><td><code>admin/bookings.jsp</code></td><td>Admin bookings list</td></tr></tbody></table><hr/><h2 id="10-rest-api-reference">10. REST API Reference</h2><p><strong>Base URL:</strong> <code>http://localhost:8080/api/v1</code> <strong>Content type:</strong> <code>application/json</code> <strong>Authenticated endpoints:</strong> send <code>Authorization: Bearer &lt;token&gt;</code></p><h3 id="101-authentication">10.1 Authentication</h3><h4 id="post-authlogin-public"><code>POST /auth/login</code> (public)</h4><p>Request:</p><pre class="code"><code>{ &quot;email&quot;: &quot;user@example.com&quot;, &quot;password&quot;: &quot;password123&quot; }</code></pre><p>Response <code>200 OK</code>:</p><pre class="code"><code>{
+  &quot;token&quot;: &quot;eyJhbGciOiJIUzI1NiJ9...&quot;,
+  &quot;tokenType&quot;: &quot;Bearer&quot;,
+  &quot;expiresInSeconds&quot;: 86400,
+  &quot;user&quot;: { &quot;id&quot;: 27, &quot;name&quot;: &quot;Sam Player&quot;, &quot;email&quot;: &quot;user@example.com&quot;, &quot;role&quot;: &quot;USER&quot; }
+}</code></pre><p>Invalid credentials return <code>401 Unauthorized</code>.</p><h4 id="post-authregister-public"><code>POST /auth/register</code> (public)</h4><p>Request:</p><pre class="code"><code>{
+  &quot;name&quot;: &quot;New Player&quot;,
+  &quot;email&quot;: &quot;new@example.com&quot;,
+  &quot;password&quot;: &quot;secret123&quot;,
+  &quot;role&quot;: &quot;USER&quot;
+}</code></pre><p>Creates a <code>USER</code> or <code>OWNER</code> account and returns <code>201 Created</code> with the same shape as login. Duplicate email returns <code>400 Bad Request</code>; validation failures return <code>400</code> with <code>fieldErrors</code>.</p><h4 id="get-authme-authenticated"><code>GET /auth/me</code> (authenticated)</h4><p>Returns the current user profile: <code>{ id, name, email, role }</code>.</p><h4 id="post-authlogout-authenticated"><code>POST /auth/logout</code> (authenticated)</h4><p>Returns <code>200 OK</code> with a message that the JWT should be discarded client-side.</p><h3 id="102-venues">10.2 Venues</h3><table><thead><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/venues?type=TURF&amp;city=Pune</code></td><td>Public</td><td>Search active venues (optional filters)</td></tr><tr><td><code>GET</code></td><td><code>/venues/{id}</code></td><td>Public</td><td>Get venue by id (<code>404</code> if missing)</td></tr><tr><td><code>POST</code></td><td><code>/venues</code></td><td>OWNER/ADMIN</td><td>Create venue → <code>201 Created</code></td></tr><tr><td><code>PUT</code></td><td><code>/venues/{id}</code></td><td>OWNER/ADMIN (own or admin)</td><td>Update venue</td></tr><tr><td><code>DELETE</code></td><td><code>/venues/{id}</code></td><td>OWNER/ADMIN (own or admin)</td><td>Delete venue; <code>400</code> if it has bookings</td></tr><tr><td><code>GET</code></td><td><code>/venues/{id}/slots?date=YYYY-MM-DD</code></td><td>Public</td><td>Slots for date (default today) with <code>available</code> flag</td></tr><tr><td><code>POST</code></td><td><code>/venues/{id}/slots/generate</code></td><td>OWNER/ADMIN (own or admin)</td><td>Bulk-generate hourly slots → <code>201</code></td></tr></tbody></table><p>Venue create/update body:</p><pre class="code"><code>{
+  &quot;name&quot;: &quot;Demo Arena&quot;,
+  &quot;type&quot;: &quot;TURF&quot;,
+  &quot;address&quot;: &quot;1 Test Road&quot;,
+  &quot;city&quot;: &quot;Pune&quot;,
+  &quot;hourlyRate&quot;: 900.00,
+  &quot;description&quot;: &quot;Floodlit 5-a-side turf&quot;
+}</code></pre><p>Venue response:</p><pre class="code"><code>{
+  &quot;id&quot;: 26,
+  &quot;name&quot;: &quot;Demo Arena&quot;,
+  &quot;type&quot;: &quot;TURF&quot;,
+  &quot;typeLabel&quot;: &quot;Sports Turf&quot;,
+  &quot;address&quot;: &quot;1 Test Road&quot;,
+  &quot;city&quot;: &quot;Pune&quot;,
+  &quot;hourlyRate&quot;: 900.00,
+  &quot;description&quot;: &quot;Floodlit 5-a-side turf&quot;,
+  &quot;ownerName&quot;: &quot;Alex Owner&quot;,
+  &quot;active&quot;: true
+}</code></pre><p>Slot generation body:</p><pre class="code"><code>{ &quot;slotDate&quot;: &quot;2026-12-20&quot;, &quot;startHour&quot;: 8, &quot;endHour&quot;: 12 }</code></pre><p><code>startHour</code> is 0–23, <code>endHour</code> is 1–24 and must be greater than <code>startHour</code>; existing slots at the same start time are skipped. End hour <code>24</code> is stored as <code>23:59</code>.</p><p>Slot response:</p><pre class="code"><code>{
+  &quot;id&quot;: 1048,
+  &quot;venueId&quot;: 2,
+  &quot;slotDate&quot;: &quot;2026-12-15&quot;,
+  &quot;startTime&quot;: &quot;20:00:00&quot;,
+  &quot;endTime&quot;: &quot;21:00:00&quot;,
+  &quot;price&quot;: 1100.00,
+  &quot;available&quot;: false
+}</code></pre><h3 id="103-bookings">10.3 Bookings</h3><table><thead><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/bookings</code></td><td>Authenticated</td><td>Book a slot; body <code>{ &quot;slotId&quot;: 1048 }</code> → <code>201</code>; <code>409</code> if already booked</td></tr><tr><td><code>GET</code></td><td><code>/bookings/my</code></td><td>Authenticated</td><td>Current user&#x27;s bookings</td></tr><tr><td><code>GET</code></td><td><code>/bookings/{id}</code></td><td>Booker / venue owner / ADMIN</td><td>Get one booking (<code>403</code> otherwise)</td></tr><tr><td><code>PATCH</code></td><td><code>/bookings/{id}/cancel</code></td><td>Booker / venue owner / ADMIN</td><td>Cancel booking</td></tr><tr><td><code>DELETE</code></td><td><code>/bookings/{id}</code></td><td>ADMIN</td><td>Hard-delete booking → <code>204</code></td></tr></tbody></table><p>Booking response:</p><pre class="code"><code>{
+  &quot;id&quot;: 5,
+  &quot;slotId&quot;: 1048,
+  &quot;venueId&quot;: 2,
+  &quot;venueName&quot;: &quot;Elite Football Arena&quot;,
+  &quot;venueCity&quot;: &quot;Pune&quot;,
+  &quot;userName&quot;: &quot;Sam Player&quot;,
+  &quot;slotDate&quot;: &quot;2026-12-15&quot;,
+  &quot;startTime&quot;: &quot;20:00:00&quot;,
+  &quot;endTime&quot;: &quot;21:00:00&quot;,
+  &quot;price&quot;: 1100.00,
+  &quot;status&quot;: &quot;CONFIRMED&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-15T14:10:00Z&quot;,
+  &quot;cancelledAt&quot;: null
+}</code></pre><h3 id="104-error-responses">10.4 Error responses</h3><p>All API errors use <code>ApiErrorResponse</code>:</p><pre class="code"><code>{
+  &quot;status&quot;: 400,
+  &quot;error&quot;: &quot;Validation Failed&quot;,
+  &quot;message&quot;: &quot;Invalid request payload&quot;,
+  &quot;timestamp&quot;: &quot;2026-12-15T14:10:00Z&quot;,
+  &quot;fieldErrors&quot;: { &quot;name&quot;: &quot;Venue name is required&quot; }
+}</code></pre><table><thead><tr><th>Status</th><th>When</th></tr></thead><tbody><tr><td><code>400 Bad Request</code></td><td>Validation failure, malformed JSON, invalid enum/date/type, business-rule violation</td></tr><tr><td><code>401 Unauthorized</code></td><td>Missing/invalid/expired JWT, bad login credentials</td></tr><tr><td><code>403 Forbidden</code></td><td>Authenticated but lacking role or resource ownership</td></tr><tr><td><code>404 Not Found</code></td><td>Venue, slot, booking or user not found</td></tr><tr><td><code>409 Conflict</code></td><td>Slot already booked or unique constraint conflict</td></tr><tr><td><code>500 Internal Server Error</code></td><td>Unexpected server error</td></tr></tbody></table><h3 id="105-curl-examples">10.5 curl examples</h3><pre class="code"><code># Login as user
+TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;email&quot;:&quot;user@example.com&quot;,&quot;password&quot;:&quot;password123&quot;}&#x27; | jq -r .token)
+
+# List active venues in Pune
+curl -s &quot;http://localhost:8080/api/v1/venues?city=Pune&quot;
+
+# Slots for a venue on a date
+curl -s &quot;http://localhost:8080/api/v1/venues/1/slots?date=2026-12-16&quot;
+
+# Book a slot
+curl -s -X POST http://localhost:8080/api/v1/bookings \
+  -H &quot;Authorization: Bearer $TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;slotId&quot;:20}&#x27;
+
+# My bookings
+curl -s http://localhost:8080/api/v1/bookings/my \
+  -H &quot;Authorization: Bearer $TOKEN&quot;</code></pre><hr/><h2 id="11-notification-subsystem">11. Notification Subsystem</h2><h3 id="entities-and-storage">Entities and storage</h3><p><code>Notification</code> stores the recipient (<code>user_id</code>), message, read flag (<code>is_read</code>), creation timestamp and optional <code>related_booking_id</code>.</p><h3 id="notification-events">Notification events</h3><ol><li><strong>Booking confirmation (immediate):</strong> <code>BookingService.bookSlot()</code> creates a notification addressed to the booking user (never the venue owner) inside the same transaction: <code>Booking confirmed: &lt;venue&gt; on &lt;date&gt; from &lt;start&gt; to &lt;end&gt;.</code></li><li><strong>Upcoming booking reminder (scheduled):</strong> <code>NotificationScheduler</code> runs every 60 seconds and finds <code>CONFIRMED</code> bookings whose slot starts 29–31 minutes later. For each booking not already notified, it creates: <code>Reminder: Your booking at &lt;venue&gt; starts at &lt;start&gt;. Please arrive 15 minutes early (by &lt;time&gt;) for check-in.</code> The recipient is <code>booking.getUser()</code> — the customer who booked the slot. Duplicate reminders are prevented by checking existing notifications with the same <code>related_booking_id</code>.</li></ol><h3 id="notification-web-ui">Notification web UI</h3><ul><li>Navbar link <code>/notifications</code> displays an unread-count badge from</li></ul><p><code>GlobalModelAttributes</code> (<code>unreadNotificationCount</code> computed for the authenticated principal).</p><ul><li><code>/notifications</code> lists notifications newest-first, shows unread styling/badge, and</li></ul><p>provides <strong>Mark as read</strong> per notification and <strong>Mark all as read</strong>.</p><ul><li>POST forms include CSRF tokens; mark-as-read verifies ownership before updating.</li><li><code>Service</code> methods: <code>create</code>, <code>getUserNotifications</code>, <code>getUnreadNotifications</code>,</li></ul><p><code>getRecentUnreadNotifications</code>, <code>getUnreadCount</code>, <code>markAsRead</code>, <code>markAllAsRead</code>.</p><hr/><h2 id="12-validation-and-business-rules">12. Validation and Business Rules</h2><h3 id="bean-validation">Bean Validation</h3><table><thead><tr><th>DTO/Form</th><th>Rules</th></tr></thead><tbody><tr><td><code>RegisterRequest</code></td><td><code>@NotBlank</code> name/email/password, <code>@Email</code>, <code>@Size</code> name ≤100, email ≤150, password 6–100, <code>@NotNull</code> role</td></tr><tr><td><code>LoginRequest</code></td><td><code>@NotBlank</code> email/password, <code>@Email</code>, <code>@Size(min=6)</code> password</td></tr><tr><td><code>CreateVenueRequest</code> / <code>VenueForm</code></td><td><code>@NotBlank</code> name/address/city, <code>@Size</code> limits, <code>@NotNull</code> type, <code>@NotNull</code>/<code>@DecimalMin(&quot;0.01&quot;)</code> hourlyRate</td></tr><tr><td><code>GenerateSlotsRequest</code></td><td><code>@NotNull</code>/<code>@FutureOrPresent</code> slotDate, startHour 0–23, endHour 1–24</td></tr><tr><td><code>SlotForm</code></td><td><code>@NotNull</code> venueId/slotDate/startHour/endHour/price, <code>@FutureOrPresent</code> date, hour ranges, price ≥0.01</td></tr><tr><td><code>CreateBookingRequest</code></td><td><code>@NotNull</code> slotId</td></tr></tbody></table><p>Form conversion errors (e.g. text entered for a numeric field) are mapped to friendly messages in <code>messages.properties</code>.</p><h3 id="service-level-business-rules">Service-level business rules</h3><ul><li>A slot cannot be booked if its venue is inactive.</li><li>Past slots cannot be booked or cancelled.</li><li>A slot already <code>CONFIRMED</code> cannot be booked again (service check + DB unique constraint).</li><li>Cancelling an already cancelled booking is rejected.</li><li>Venue can only be created by <code>OWNER</code> or <code>ADMIN</code>; only the owner or an <code>ADMIN</code> can</li></ul><p>update/delete/deactivate it.</p><ul><li>A venue with existing bookings cannot be deleted (deactivate instead).</li><li>A slot with any booking history cannot be deleted.</li><li>Duplicate slot start time for the same venue/date is rejected.</li><li>A slot cannot be moved to another venue during update.</li><li>Only the booker, venue owner or ADMIN may view/cancel a booking.</li><li>Only ADMIN may hard-delete a booking.</li><li>Bulk generation skips duplicate slot times and requires valid, increasing hour range.</li></ul><hr/><h2 id="13-configuration">13. Configuration</h2><p><code>src/main/resources/application.properties</code>:</p><table><thead><tr><th>Property</th><th>Default</th><th>Purpose</th></tr></thead><tbody><tr><td><code>server.port</code></td><td><code>8080</code></td><td>HTTP port</td></tr><tr><td><code>spring.datasource.url</code></td><td><code>jdbc:mysql://localhost:3306/turf_desk_db?...</code> (<code>DB_URL</code>)</td><td>JDBC URL</td></tr><tr><td><code>spring.datasource.username</code></td><td><code>root</code> (<code>DB_USERNAME</code>)</td><td>DB user</td></tr><tr><td><code>spring.datasource.password</code></td><td><code>Bhavesh</code> (<code>DB_PASSWORD</code>)</td><td>DB password</td></tr><tr><td><code>spring.jpa.hibernate.ddl-auto</code></td><td><code>validate</code></td><td>Hibernate validates schema created by <code>schema.sql</code></td></tr><tr><td><code>spring.jpa.show-sql</code></td><td><code>true</code></td><td>Log SQL statements</td></tr><tr><td><code>spring.jpa.open-in-view</code></td><td><code>false</code></td><td>Disable OSIV</td></tr><tr><td><code>spring.sql.init.mode</code></td><td><code>always</code></td><td>Run <code>schema.sql</code> at startup</td></tr><tr><td><code>spring.mvc.view.prefix/suffix</code></td><td><code>/WEB-INF/jsp/</code>, <code>.jsp</code></td><td>JSP view resolver</td></tr><tr><td><code>app.jwt.secret</code></td><td>dev default (<code>JWT_SECRET</code>)</td><td>HS256 signing key (≥32 bytes)</td></tr><tr><td><code>app.jwt.expiration-ms</code></td><td><code>86400000</code> (<code>JWT_EXPIRATION_MS</code>)</td><td>Token lifetime</td></tr></tbody></table><p>Environment overrides (PowerShell example):</p><pre class="code"><code>$env:DB_USERNAME=&quot;root&quot;; $env:DB_PASSWORD=&quot;yourpassword&quot;
+$env:JWT_SECRET=&quot;a-long-production-secret-at-least-32-bytes&quot;</code></pre><p>Test profile (<code>src/test/resources/application-test.properties</code>) uses in-memory H2 in MySQL compatibility mode with <code>ddl-auto=create-drop</code> and SQL init disabled.</p><hr/><h2 id="14-installation-and-running">14. Installation and Running</h2><h3 id="prerequisites">Prerequisites</h3><ul><li>JDK 17+ (JDK 24 used in development)</li><li>MySQL 8.x running locally (or adjust <code>DB_URL</code>)</li><li>Maven is optional — the Maven wrapper is included</li></ul><h3 id="steps">Steps</h3><ol><li><strong>Optional: load the full sample database</strong> ``<code>bash mysql -u root -p &lt; sql/turf_desk_sample_data.sql </code>`<code> Or let the app create the database/schema (</code>createDatabaseIfNotExist=true`).</li></ol><ol><li><strong>Configure database credentials</strong> (if different from defaults): ``<code>powershell $env:DB_USERNAME=&quot;root&quot;; $env:DB_PASSWORD=&quot;yourpassword&quot; </code>``</li></ol><ol><li><strong>Run the application</strong> ``<code>powershell .\mvnw.cmd spring-boot:run </code>`<code> </code>`<code>bash ./mvnw spring-boot:run </code>``</li></ol><ol><li>Open &lt;http://localhost:8080&gt; and log in with a demo account.</li></ol><h3 id="build-and-package">Build and package</h3><pre class="code"><code>.\mvnw.cmd clean package              # runs tests and builds target/turf-desk-reservation-1.0.0.war
+.\mvnw.cmd -DskipTests package        # build without tests
+java -jar target\turf-desk-reservation-1.0.0.war   # run executable WAR</code></pre><p>The WAR can also be deployed to an external Servlet container (Tomcat 10+) because <code>TurfDeskApplication</code> extends <code>SpringBootServletInitializer</code>.</p><hr/><h2 id="15-testing-and-postman-collection">15. Testing and Postman Collection</h2><h3 id="automated-tests">Automated tests</h3><pre class="code"><code>.\mvnw.cmd test</code></pre><ul><li><code>BookingServiceTest</code> (Spring Boot test, H2 in MySQL mode, transactional):</li><li>booking succeeds and creates a confirmation notification for the booking user (not the venue owner)</li><li>duplicate booking throws <code>SlotAlreadyBookedException</code></li><li>cancelling frees the slot so another user can re-book</li><li><code>JwtServiceTest</code>:</li><li>token generation and claims (subject, uid, name, role)</li><li>expiration and validity checks</li><li>rejection of tampered tokens, wrong-secret tokens, expired tokens and wrong user</li></ul><h3 id="postman">Postman</h3><p>Import <code>docs/TurfDesk.postman_collection.json</code>. The collection logs in as admin/user, stores JWTs in collection variables, exercises auth, venue CRUD, slot generation, booking (including the <code>409</code> double-booking case), cancellation, cleanup and <code>401</code>/<code>403</code> security checks.</p><hr/><h2 id="16-troubleshooting">16. Troubleshooting</h2><table><thead><tr><th>Symptom</th><th>Possible cause / fix</th></tr></thead><tbody><tr><td>App fails to start with DB connection error</td><td>MySQL is not running or credentials/URL are wrong. Check <code>DB_USERNAME</code>, <code>DB_PASSWORD</code>, <code>DB_URL</code> and that port 3306 is open.</td></tr><tr><td><code>Schema-validation</code> error on startup</td><td>Database schema is out of sync with entities. Re-run <code>sql/turf_desk_sample_data.sql</code> or <code>schema.sql</code>; check the <code>notifications</code> table exists.</td></tr><tr><td><code>401</code> on API call</td><td>Missing/expired token or missing <code>Authorization: Bearer &lt;token&gt;</code> header. Log in again.</td></tr><tr><td><code>403</code> on web form submit</td><td>Missing CSRF token in custom form; include <code>${_csrf.parameterName}</code> / <code>${_csrf.token}</code> hidden field.</td></tr><tr><td>Port 8080 already in use</td><td>Stop the running process or start with <code>--server.port=8081</code>.</td></tr><tr><td>Notifications page returns 500</td><td>Check JSP EL expressions and server log; valid JSTL syntax is required (e.g. <code>${not empty notifications}</code>).</td></tr><tr><td>Notification belongs to wrong account</td><td>Verify <code>notifications.user_id</code> matches the booking&#x27;s <code>user_id</code>; reminders are always sent to <code>booking.getUser()</code>. Existing old rows may reflect bookings made by that account.</td></tr><tr><td><code>409 Conflict</code> on booking</td><td>The slot is already booked by another confirmed booking. Pick another slot or cancel the existing booking.</td></tr></tbody></table><hr/><h2 id="17-future-enhancements">17. Future Enhancements</h2><ul><li>Online payments and refunds for bookings.</li><li>Email/SMS/push delivery for notifications.</li><li>Recurring slot generation and holiday/blackout dates.</li><li>Owner analytics dashboard (revenue, occupancy, peak hours).</li><li>Venue images, ratings and reviews.</li><li>Support for additional venue types (e.g. co-working desks) and multiple sports.</li><li>Refresh-token rotation and token revocation for JWT logout.</li><li>Pagination and search for bookings and venues at scale.</li><li>Docker Compose setup for one-command app + MySQL startup.</li><li>OpenAPI/Swagger specification generated from controllers.</li></ul><hr/><p>*End of document — TurfDesk Reservation System v1.0.0*</p>
+</body>
+</html>

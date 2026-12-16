@@ -10,7 +10,6 @@ import com.reservation.service.TimeSlotService;
 import com.reservation.service.UserService;
 import com.reservation.service.VenueService;
 import jakarta.validation.Valid;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -140,14 +139,16 @@ public class OwnerWebController {
 
     @PostMapping("/venues/{id}/slots")
     public String generateSlots(@PathVariable Long id,
-                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate slotDate,
-                                @RequestParam int startHour,
-                                @RequestParam int endHour,
+                                @Valid @ModelAttribute("generateSlotsForm") GenerateSlotsRequest form,
+                                BindingResult bindingResult,
                                 @AuthenticationPrincipal UserDetails principal,
                                 RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("errorMessage", firstError(bindingResult));
+            return "redirect:/owner/dashboard";
+        }
         try {
-            var created = timeSlotService.generateHourlySlots(id,
-                new GenerateSlotsRequest(slotDate, startHour, endHour), currentUser(principal));
+            var created = timeSlotService.generateHourlySlots(id, form, currentUser(principal));
             redirectAttributes.addFlashAttribute("successMessage",
                 "Generated " + created.size() + " hourly slots.");
         } catch (RuntimeException ex) {
@@ -158,6 +159,12 @@ public class OwnerWebController {
 
     private User currentUser(UserDetails principal) {
         return userService.getByEmail(principal.getUsername());
+    }
+
+    private String firstError(BindingResult bindingResult) {
+        return bindingResult.getFieldError() != null
+            ? bindingResult.getFieldError().getDefaultMessage()
+            : "Invalid slot generation request.";
     }
 
     private void prepareVenueForm(Model model, String title, String action, String cancelUrl) {

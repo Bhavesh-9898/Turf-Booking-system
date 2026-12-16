@@ -1,5 +1,6 @@
 package com.reservation.controller.web;
 
+import com.reservation.dto.GenerateSlotsRequest;
 import com.reservation.dto.SlotForm;
 import com.reservation.dto.VenueForm;
 import com.reservation.dto.VenueResponse;
@@ -244,22 +245,23 @@ public class AdminWebController {
 
     @PostMapping("/slots/generate")
     public String generateSlots(@RequestParam Long venueId,
-                                @RequestParam
-                                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate slotDate,
-                                @RequestParam int startHour,
-                                @RequestParam int endHour,
+                                @Valid @ModelAttribute("generateSlotsForm") GenerateSlotsRequest form,
+                                BindingResult bindingResult,
                                 @AuthenticationPrincipal UserDetails principal,
                                 RedirectAttributes redirectAttributes) {
+        LocalDate returnDate = form.slotDate() != null ? form.slotDate() : LocalDate.now();
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("errorMessage", firstError(bindingResult));
+            return "redirect:/admin/slots?venueId=" + venueId + "&date=" + returnDate;
+        }
         try {
-            var created = timeSlotService.generateHourlySlots(venueId,
-                new com.reservation.dto.GenerateSlotsRequest(slotDate, startHour, endHour),
-                currentUser(principal));
+            var created = timeSlotService.generateHourlySlots(venueId, form, currentUser(principal));
             redirectAttributes.addFlashAttribute("successMessage",
                 "Generated " + created.size() + " hourly slots.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
-        return "redirect:/admin/slots?venueId=" + venueId + "&date=" + slotDate;
+        return "redirect:/admin/slots?venueId=" + venueId + "&date=" + returnDate;
     }
 
     /* ------------------------------------------------------------------ */
@@ -291,6 +293,12 @@ public class AdminWebController {
 
     private User currentUser(UserDetails principal) {
         return userService.getByEmail(principal.getUsername());
+    }
+
+    private String firstError(BindingResult bindingResult) {
+        return bindingResult.getFieldError() != null
+            ? bindingResult.getFieldError().getDefaultMessage()
+            : "Invalid slot generation request.";
     }
 
     private void prepareVenueForm(Model model, String title, String action, String cancelUrl) {
