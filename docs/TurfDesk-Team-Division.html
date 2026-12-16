@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Turf Reservation System - 5 Member Team Division</title>
+<style>
+@page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  color: #1f2937;
+  font-size: 10pt;
+  line-height: 1.45;
+  margin: 0;
+}
+.cover {
+  page-break-after: always;
+  min-height: 250mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(135deg, #0f4c3a 0%, #146c52 55%, #1c8a68 100%);
+  color: #fff;
+  padding: 28mm 16mm;
+}
+.cover-badge {
+  letter-spacing: 4px;
+  font-size: 9pt;
+  font-weight: 700;
+  border: 1px solid rgba(255,255,255,.65);
+  padding: 6px 18px;
+  border-radius: 999px;
+  margin-bottom: 16mm;
+}
+.cover h1 { font-size: 29pt; line-height: 1.18; margin: 0 0 6mm; max-width: 165mm; font-weight: 800; }
+.cover h2 { font-size: 15pt; font-weight: 400; margin: 0 0 18mm; color: #d1fae5; }
+.cover-meta p { margin: 3px 0; font-size: 10.5pt; color: #ecfdf5; }
+.cover-meta strong { color: #fff; }
+.cover-members {
+  margin-top: 16mm;
+  width: 150mm;
+  border-top: 1px solid rgba(255,255,255,.35);
+  padding-top: 7mm;
+  text-align: left;
+  font-size: 9.5pt;
+  color: #ecfdf5;
+}
+.cover-members .row { display: flex; gap: 8mm; margin: 3mm 0; }
+.cover-members .num {
+  display: inline-block;
+  width: 7mm; height: 7mm;
+  line-height: 7mm;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  font-weight: 700;
+  font-size: 8pt;
+}
+.cover-members .name { flex: 1; border-bottom: 1px dotted rgba(255,255,255,.5); min-height: 7mm; }
+.cover-note { margin-top: 12mm; font-size: 8.5pt; color: #d1fae5; }
+
+h1 { font-size: 18pt; color: #0f4c3a; border-bottom: 3px solid #146c52; padding-bottom: 4px; margin: 0 0 10px; page-break-after: avoid; }
+h2 { font-size: 13.5pt; color: #0f4c3a; margin: 18px 0 7px; border-bottom: 1px solid #d1d5db; padding-bottom: 3px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #14532d; margin: 13px 0 5px; page-break-after: avoid; }
+p { margin: 5px 0 8px; }
+ul, ol { margin: 5px 0 9px 0; padding-left: 20px; }
+li { margin: 2.5px 0; }
+a { color: #0f766e; text-decoration: none; }
+code {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 8.3pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 3px;
+  border-radius: 3px;
+  border: 1px solid #e2e8f0;
+}
+table { width: 100%; border-collapse: collapse; margin: 7px 0 11px; font-size: 8.5pt; page-break-inside: auto; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+th { background: #0f4c3a; color: #fff; text-align: left; padding: 6px 6px; border: 1px solid #0f4c3a; font-weight: 600; }
+td { padding: 5px 6px; border: 1px solid #cbd5e1; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #f8fafc; }
+blockquote { margin: 7px 0 11px; padding: 7px 11px; background: #ecfdf5; border-left: 4px solid #10b981; color: #065f46; border-radius: 0 5px 5px 0; }
+hr { border: 0; border-top: 1px solid #cbd5e1; margin: 14px 0; }
+.member-card {
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  padding: 10px 12px;
+  margin: 9px 0;
+  page-break-inside: avoid;
+  background: #fff;
+}
+.member-card h3 { margin-top: 0; display: flex; align-items: center; gap: 7px; }
+.badge {
+  display: inline-block;
+  background: #146c52;
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: .4px;
+}
+.meta { color: #64748b; font-size: 8.5pt; margin: 0 0 5px; }
+.kv { display: grid; grid-template-columns: 28mm 1fr; gap: 3px 8px; font-size: 8.8pt; }
+.kv .k { color: #475569; font-weight: 700; }
+.small { font-size: 8.5pt; color: #475569; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+.box { border: 1px solid #d1d5db; border-radius: 6px; padding: 8px 10px; background: #f8fafc; page-break-inside: avoid; }
+.box h3 { margin-top: 0; }
+.page-break { page-break-before: always; }
+.toc { font-size: 9.5pt; }
+.toc li { margin: 4px 0; }
+.footer-note { margin-top: 16px; font-size: 8pt; color: #64748b; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<section class="cover">
+  <div class="cover-badge">ACADEMIC PROJECT PRESENTATION</div>
+  <h1>Turf Reservation System</h1>
+  <h2>5-Member Team Division &amp; Presentation Plan</h2>
+  <div class="cover-meta">
+    <p><strong>Project:</strong> TurfDesk - Hourly Turf Slot Booking System</p>
+    <p><strong>Stack:</strong> Spring Boot 3.3, Spring MVC + JSP, Spring Data JPA, Spring Security + JWT, MySQL 8</p>
+    <p><strong>Repository:</strong> github.com/Bhavesh-9898/Turf-Booking-system</p>
+    <p><strong>Document date:</strong> 16 December 2026</p>
+  </div>
+  <div class="cover-members">
+    <div class="row"><span class="num">1</span><span class="name">Member name: ________________________________</span></div>
+    <div class="row"><span class="num">2</span><span class="name">Member name: ________________________________</span></div>
+    <div class="row"><span class="num">3</span><span class="name">Member name: ________________________________</span></div>
+    <div class="row"><span class="num">4</span><span class="name">Member name: ________________________________</span></div>
+    <div class="row"><span class="num">5</span><span class="name">Member name: ________________________________</span></div>
+  </div>
+  <div class="cover-note">Suggested total presentation time: 20-25 minutes (4-5 minutes per member)</div>
+</section>
+
+<!-- ================= OVERVIEW ================= -->
+<h1>1. Division Overview</h1>
+<p>
+  The project is divided into <strong>five vertical feature modules</strong>. Each member owns one complete
+  flow from the JSP page or REST endpoint down to the service, repository and database. This makes the
+  workload and the presentation time roughly equal, and it avoids the problem of one member owning only
+  "configuration" while another owns the entire application.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:13%">Member</th>
+      <th style="width:22%">Module</th>
+      <th style="width:40%">Main code ownership</th>
+      <th style="width:25%">Demo / presentation focus</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Member 1</strong></td>
+      <td>Foundation + Authentication &amp; Security</td>
+      <td>Application bootstrap, security configuration, JWT, user entity/repository/service, login/register, schema, DataSeeder, JWT test</td>
+      <td>Architecture, database tables, project setup, login/register/logout, roles, JWT, BCrypt</td>
+    </tr>
+    <tr>
+      <td><strong>Member 2</strong></td>
+      <td>Venue Management</td>
+      <td>Venue entity/repository/service, venue REST API, public search, owner/admin venue CRUD, venue pages and forms</td>
+      <td>Venue search/filter, owner creates/edits own venue, admin manages all venues, activate/deactivate</td>
+    </tr>
+    <tr>
+      <td><strong>Member 3</strong></td>
+      <td>Time Slot Management</td>
+      <td>TimeSlot entity/repository/service, single-slot CRUD, bulk hourly generation, slot forms/pages, validation test</td>
+      <td>Create one slot, bulk generate slots, duplicate prevention, past-date validation</td>
+    </tr>
+    <tr>
+      <td><strong>Member 4</strong></td>
+      <td>Booking Engine + Core Business Rule</td>
+      <td>Booking entity/repository/service, booking REST API and web flow, cancellation, admin bookings, exception handling, booking test</td>
+      <td>Book a slot, double-booking blocked, cancel/re-book, <code>409 Conflict</code>, <code>active_lock</code></td>
+    </tr>
+    <tr>
+      <td><strong>Member 5</strong></td>
+      <td>Notifications + UI + API Testing &amp; Documentation</td>
+      <td>Notification entity/repository/service/scheduler/controller, notification page and badge, shared layout, README, docs, Postman collection</td>
+      <td>Notification badge, booking confirmation, 30-minute reminder, mark read, Bootstrap UI, Postman 401/403/409 tests</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <strong>Equal-work note:</strong> This is balanced by feature ownership, not by exact line count.
+  Member 1 has more infrastructure code; Member 5 has fewer backend classes but owns notifications,
+  the shared UI, documentation, and API testing. Every member must still be able to run the full app
+  and explain the complete booking flow for viva.
+</blockquote>
+
+<!-- ================= MEMBER DETAILS ================= -->
+<h1 class="page-break">2. Member Responsibilities</h1>
+
+<div class="member-card">
+  <h3><span class="badge">MEMBER 1</span> Foundation + Authentication &amp; Security</h3>
+  <p class="meta">Project setup, database foundation, login, registration, roles, JWT and access control.</p>
+  <div class="kv">
+    <div class="k">Files</div>
+    <div><code>TurfDeskApplication.java</code>, <code>SecurityConfig.java</code>, <code>CustomUserDetailsService.java</code>, <code>JwtService.java</code>, <code>JwtAuthenticationFilter.java</code>, <code>RestAuthenticationEntryPoint.java</code>, <code>RestAccessDeniedHandler.java</code>, <code>User.java</code>, <code>Role.java</code>, <code>UserRepository.java</code>, <code>UserService.java</code>, <code>AuthController.java</code>, <code>AuthRestController.java</code>, <code>login.jsp</code>, <code>register.jsp</code>, <code>schema.sql</code>, <code>DataSeeder.java</code>, <code>JwtServiceTest.java</code></div>
+    <div class="k">Demo</div>
+    <div>Start the app, show the database tables and demo accounts, log in as admin/owner/user, show role-based redirects, register a new account, explain JWT token and BCrypt.</div>
+    <div class="k">Explain</div>
+    <div>Layered architecture, two security filter chains, stateless JWT vs session login, CSRF, role checks, why one <code>users</code> table with a <code>Role</code> enum, and how <code>DataSeeder</code> creates demo data.</div>
+  </div>
+</div>
+
+<div class="member-card">
+  <h3><span class="badge">MEMBER 2</span> Venue Management</h3>
+  <p class="meta">Public venue discovery and full venue CRUD for owners and admins.</p>
+  <div class="kv">
+    <div class="k">Files</div>
+    <div><code>Venue.java</code>, <code>VenueType.java</code>, <code>VenueRepository.java</code>, <code>VenueService.java</code>, <code>VenueRestController.java</code>, <code>HomeController.java</code>, <code>VenueForm.java</code>, <code>CreateVenueRequest.java</code>, <code>VenueResponse.java</code>, <code>index.jsp</code>, <code>venue-form.jsp</code>, <code>venue-detail.jsp</code>, <code>admin/venues.jsp</code>, venue methods in <code>AdminWebController.java</code> and <code>OwnerWebController.java</code></div>
+    <div class="k">Demo</div>
+    <div>Search venues by city/type on the home page, open a venue, log in as owner and create/edit a venue, log in as admin and activate/deactivate or delete a venue.</div>
+    <div class="k">Explain</div>
+    <div>Owner vs admin permissions, ownership check (<code>assertCanManage</code>), why a venue with bookings cannot be deleted, active/inactive venues, public search filters, and venue REST endpoints.</div>
+  </div>
+</div>
+
+<div class="member-card">
+  <h3><span class="badge">MEMBER 3</span> Time Slot Management</h3>
+  <p class="meta">Single-slot CRUD and bulk hourly slot generation with validation.</p>
+  <div class="kv">
+    <div class="k">Files</div>
+    <div><code>TimeSlot.java</code>, <code>TimeSlotRepository.java</code>, <code>TimeSlotService.java</code>, <code>SlotForm.java</code>, <code>GenerateSlotsRequest.java</code>, <code>TimeSlotResponse.java</code>, slot methods in <code>AdminWebController.java</code> and <code>OwnerWebController.java</code>, <code>admin/slots.jsp</code>, <code>admin/slot-form.jsp</code>, <code>SlotGenerationValidationTest.java</code></div>
+    <div class="k">Demo</div>
+    <div>Admin creates one slot, generates hourly slots in bulk, edits/deletes a slot; owner generates slots from the dashboard; show a past-date validation error.</div>
+    <div class="k">Explain</div>
+    <div>Unique constraint <code>(venue_id, slot_date, start_time)</code>, duplicate-slot prevention, bulk generation loop, <code>@FutureOrPresent</code>, <code>@Valid</code> on web forms, start/end hour validation, and why past slots cannot be created.</div>
+  </div>
+</div>
+
+<div class="member-card">
+  <h3><span class="badge">MEMBER 4</span> Booking Engine + Core Business Rule</h3>
+  <p class="meta">Booking, cancellation, double-booking prevention, and admin booking management.</p>
+  <div class="kv">
+    <div class="k">Files</div>
+    <div><code>Booking.java</code>, <code>BookingStatus.java</code>, <code>BookingRepository.java</code>, <code>BookingService.java</code>, <code>BookingRestController.java</code>, <code>BookingWebController.java</code>, <code>BookingResponse.java</code>, <code>CreateBookingRequest.java</code>, <code>my-bookings.jsp</code>, <code>admin/bookings.jsp</code>, booking methods in <code>AdminWebController.java</code>, <code>GlobalExceptionHandler.java</code>, <code>BookingServiceTest.java</code></div>
+    <div class="k">Demo</div>
+    <div>User books a slot, a second user tries the same slot and gets a conflict, user cancels, the slot becomes available again, admin views and cancels bookings.</div>
+    <div class="k">Explain</div>
+    <div>Double-booking prevention at service and database level, <code>PESSIMISTIC_WRITE</code> lock, MySQL <code>active_lock</code> generated column, <code>409 Conflict</code>, cancellation rules, and who may view/cancel a booking.</div>
+  </div>
+</div>
+
+<div class="member-card">
+  <h3><span class="badge">MEMBER 5</span> Notifications + UI + API Testing &amp; Documentation</h3>
+  <p class="meta">In-app notifications, shared frontend layout, Postman collection, tests and documentation.</p>
+  <div class="kv">
+    <div class="k">Files</div>
+    <div><code>Notification.java</code>, <code>NotificationRepository.java</code>, <code>NotificationService.java</code>, <code>NotificationScheduler.java</code>, <code>NotificationWebController.java</code>, <code>GlobalModelAttributes.java</code>, <code>notifications.jsp</code>, <code>header.jsp</code>, <code>footer.jsp</code>, <code>messages.properties</code>, <code>README.md</code>, <code>docs/*</code>, <code>TurfDesk.postman_collection.json</code></div>
+    <div class="k">Demo</div>
+    <div>Book a slot and show the notification, show the unread badge, mark one/all as read, explain the 30-minute reminder scheduler, show Postman tests for 401/403/409, and show the test reports.</div>
+    <div class="k">Explain</div>
+    <div>Notification lifecycle, scheduler idempotency, <code>GlobalModelAttributes</code> badge count, Bootstrap shared layout, Postman top-to-bottom flow with the final Cleanup folder, and the three test classes.</div>
+  </div>
+</div>
+
+<!-- ================= SHARED FILES ================= -->
+<h1 class="page-break">3. Shared Files: Who Owns What</h1>
+<p>Some files contain code for more than one module. Use this table so ownership is clear during the presentation and viva.</p>
+
+<table>
+  <thead>
+    <tr><th style="width:34%">Shared file</th><th style="width:20%">Primary owner</th><th style="width:46%">How other members explain it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>AdminWebController.java</code></td><td>Split by method</td><td>Venue methods &rarr; Member 2; slot methods &rarr; Member 3; booking methods &rarr; Member 4</td></tr>
+    <tr><td><code>OwnerWebController.java</code></td><td>Split by method</td><td>Venue methods &rarr; Member 2; slot generation &rarr; Member 3; ownership checks &rarr; Member 2</td></tr>
+    <tr><td><code>header.jsp</code></td><td>Member 5</td><td>Member 1 explains login/logout links; Member 5 explains notification badge and shared layout</td></tr>
+    <tr><td><code>schema.sql</code></td><td>Member 1</td><td>Member 3 explains slot unique constraint; Member 4 explains <code>active_lock</code>; Member 5 explains <code>notifications</code> table</td></tr>
+    <tr><td><code>DataSeeder.java</code></td><td>Member 1</td><td>Member 1 explains demo accounts, sample venue, slots and booking</td></tr>
+    <tr><td><code>GlobalExceptionHandler.java</code></td><td>Member 4</td><td>Member 4 explains 400/401/403/404/409 JSON responses</td></tr>
+    <tr><td><code>README.md</code>, <code>docs/</code>, Postman</td><td>Member 5</td><td>All members should know the end-to-end demo and API flow</td></tr>
+  </tbody>
+</table>
+
+<!-- ================= PRESENTATION FLOW ================= -->
+<h1>4. Suggested Presentation Flow</h1>
+<p class="small">Target duration: 20-25 minutes. Each member presents for about 4-5 minutes.</p>
+
+<table>
+  <thead>
+    <tr><th style="width:8%">Order</th><th style="width:16%">Member</th><th style="width:36%">Talk about</th><th style="width:40%">Live demo</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Member 1</td><td>Project purpose, stack, architecture, ER diagram, security design</td><td>Login as admin/owner/user, show role-based redirect, register a new account</td></tr>
+    <tr><td>2</td><td>Member 2</td><td>Venue module, ownership, public search, admin controls</td><td>Search/filter venues, owner creates/edits venue, admin toggles active status</td></tr>
+    <tr><td>3</td><td>Member 3</td><td>Slot model, generation, constraints, validation</td><td>Create a single slot, bulk generate slots, show past-date validation</td></tr>
+    <tr><td>4</td><td>Member 4</td><td>Booking lifecycle, double-booking rule, cancellation</td><td>Book a slot, show conflict on second booking, cancel and re-book</td></tr>
+    <tr><td>5</td><td>Member 5</td><td>Notifications, UI, testing, documentation, limitations</td><td>Show notification badge/page, mark read, run/explain Postman checks, conclude</td></tr>
+  </tbody>
+</table>
+
+<div class="two-col">
+  <div class="box">
+    <h3>Presentation tips</h3>
+    <ul>
+      <li>Keep one browser tab ready with the app running on <code>localhost:8080</code>.</li>
+      <li>Keep MySQL and Postman open in separate windows.</li>
+      <li>Each member should rehearse their own demo steps twice.</li>
+      <li>Do not read code line-by-line; explain the flow and the design decision.</li>
+      <li>End each section with one sentence that hands over to the next member.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Equal contribution evidence</h3>
+    <ul>
+      <li>Use the module table in this document.</li>
+      <li>Show Git commit history for each member.</li>
+      <li>Each member demonstrates their own feature live.</li>
+      <li>Each member answers viva questions about their module.</li>
+      <li>Everyone should know the full booking flow as backup.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================= VIVA ================= -->
+<h1 class="page-break">5. Viva Questions to Prepare</h1>
+
+<div class="member-card">
+  <h3>Member 1 - Foundation + Auth</h3>
+  <ul>
+    <li>Why did you use both session login and JWT?</li>
+    <li>Why is there one <code>users</code> table with a <code>Role</code> enum instead of separate owner/admin tables?</li>
+    <li>How does BCrypt protect passwords?</li>
+    <li>What happens when an unauthenticated user opens <code>/admin/venues</code>?</li>
+    <li>Why is <code>spring.jpa.hibernate.ddl-auto</code> set to <code>validate</code>?</li>
+  </ul>
+</div>
+
+<div class="member-card">
+  <h3>Member 2 - Venue</h3>
+  <ul>
+    <li>How do you ensure an owner cannot edit another owner's venue?</li>
+    <li>Why can't a venue with bookings be deleted?</li>
+    <li>How does search by type and city work?</li>
+    <li>What is the difference between owner venue management and admin venue management?</li>
+  </ul>
+</div>
+
+<div class="member-card">
+  <h3>Member 3 - Slots</h3>
+  <ul>
+    <li>Why is <code>(venue_id, slot_date, start_time)</code> unique?</li>
+    <li>How does bulk generation avoid creating duplicate slots?</li>
+    <li>Where is <code>@FutureOrPresent</code> applied, and why was <code>@Valid</code> needed on the web forms?</li>
+    <li>What happens if <code>startHour &gt;= endHour</code>?</li>
+  </ul>
+</div>
+
+<div class="member-card">
+  <h3>Member 4 - Booking</h3>
+  <ul>
+    <li>How is double-booking prevented at both service and database level?</li>
+    <li>What is <code>active_lock</code>, and why does cancellation free the slot?</li>
+    <li>Why use <code>PESSIMISTIC_WRITE</code>?</li>
+    <li>How does the system decide who can cancel a booking?</li>
+  </ul>
+</div>
+
+<div class="member-card">
+  <h3>Member 5 - Notifications + UI + Testing</h3>
+  <ul>
+    <li>How does the scheduler avoid sending the same reminder twice?</li>
+    <li>What does <code>GlobalModelAttributes</code> do?</li>
+    <li>Which Postman requests verify 401, 403 and 409?</li>
+    <li>What are the limitations of the current implementation?</li>
+    <li>What would you add next if you had more time?</li>
+  </ul>
+</div>
+
+<h2>Closing Statement</h2>
+<p>
+  The project demonstrates a complete layered Spring Boot application with a server-rendered JSP UI,
+  a stateless JWT REST API, MySQL persistence, role-based access control, validation, concurrency-safe
+  booking, and an in-app notification subsystem. Each member owns one vertical feature and can explain
+  both its user-facing behaviour and its implementation.
+</p>
+
+<p class="footer-note">TurfDesk - 5-Member Team Division - Generated for academic presentation</p>
+
+</body>
+</html>
