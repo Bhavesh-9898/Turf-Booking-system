@@ -5,7 +5,8 @@ built with **Spring Boot 3.3 (Maven)**, **Spring MVC + JSP/JSTL + Bootstrap 5**,
 **Spring Data JPA**, **Spring Security with JWT**, and **MySQL 8**.
 
 Full documentation: [`docs/TurfDesk-Documentation.md`](docs/TurfDesk-Documentation.md)  
-File-by-file reference: [`docs/TurfDesk-File-Reference.md`](docs/TurfDesk-File-Reference.md)
+File-by-file reference: [`docs/TurfDesk-File-Reference.md`](docs/TurfDesk-File-Reference.md)  
+Animated end-to-end workflow diagram: [`docs/TurfDesk-Workflow-Animated.html`](docs/TurfDesk-Workflow-Animated.html) — open in a browser; press **Play tour**, step through 8 scenarios, and click any node to inspect/open its source file.
 
 ---
 

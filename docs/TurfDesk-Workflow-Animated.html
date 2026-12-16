@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TurfDesk — Animated Project Workflow</title>
+<style>
+  :root{
+    --bg:#070b16; --panel:#0d1424; --panel2:#101a2e; --line:rgba(148,163,184,.16);
+    --text:#e6edf7; --muted:#8ea0bb; --dim:#64748b;
+    --accent:#38bdf8;
+    --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+    --sans:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 500px at 15% -10%, rgba(56,189,248,.10), transparent 60%),
+      radial-gradient(900px 500px at 95% 0%, rgba(167,139,250,.10), transparent 60%),
+      radial-gradient(800px 600px at 50% 110%, rgba(52,211,153,.06), transparent 60%),
+      var(--bg);
+    color:var(--text); font-family:var(--sans); font-size:14px; line-height:1.5;
+    min-height:100vh;
+  }
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:rgba(148,163,184,.25);border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    padding:14px 22px 10px;
+  }
+  .brand{display:flex; align-items:center; gap:13px; min-width:0}
+  .logo{
+    width:42px;height:42px;border-radius:12px;flex:none;
+    background:linear-gradient(135deg,#38bdf8,#818cf8 55%,#a78bfa);
+    color:#06101f;font-weight:900;font-size:16px;display:grid;place-items:center;
+    box-shadow:0 0 24px rgba(56,189,248,.35);
+    letter-spacing:.02em;
+  }
+  .brand h1{font-size:17px;margin:0;letter-spacing:.01em;font-weight:800;white-space:nowrap}
+  .brand .sub{margin:2px 0 0;color:var(--muted);font-size:12px}
+  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  button{font-family:var(--sans);cursor:pointer}
+  .ctl{
+    background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    padding:8px 12px; border-radius:10px; font-size:13px; font-weight:600;
+    transition:all .15s ease; display:inline-flex; align-items:center; gap:6px;
+  }
+  .ctl:hover{border-color:rgba(148,163,184,.45); background:#15223b; transform:translateY(-1px)}
+  .ctl.primary{background:linear-gradient(135deg,#0ea5e9,#6366f1); border-color:transparent; color:#fff; box-shadow:0 4px 18px rgba(56,189,248,.3)}
+  .ctl.primary:hover{filter:brightness(1.1)}
+  .ctl.playing{background:linear-gradient(135deg,#f59e0b,#ef4444); box-shadow:0 4px 18px rgba(239,68,68,.3)}
+
+  /* ---------- scenario tabs ---------- */
+  .tabs{
+    display:flex; flex-wrap:wrap; gap:8px; padding:4px 22px 10px;
+  }
+  .tab{
+    white-space:nowrap; background:rgba(15,23,42,.7); color:var(--muted);
+    border:1px solid var(--line); padding:7px 13px; border-radius:999px;
+    font-size:12.5px; font-weight:600; display:inline-flex; align-items:center; gap:7px;
+    transition:all .18s ease;
+  }
+  .tab .tdot{width:8px;height:8px;border-radius:50%;background:var(--tc,#38bdf8);flex:none;opacity:.85}
+  .tab:hover{color:var(--text); border-color:rgba(148,163,184,.4)}
+  .tab.on{
+    color:#fff; border-color:var(--tc); background:color-mix(in srgb, var(--tc) 16%, #0d1424);
+    box-shadow:0 0 0 1px color-mix(in srgb, var(--tc) 40%, transparent), 0 0 18px color-mix(in srgb, var(--tc) 25%, transparent);
+  }
+  .tab .tnum{font-size:10.5px;color:var(--dim);font-weight:700}
+  .tab.on .tnum{color:var(--tc)}
+
+  /* ---------- tour bar ---------- */
+  .tourbar{
+    display:flex; align-items:center; gap:14px; padding:0 22px 12px;
+  }
+  .tour-label{font-size:12px; color:var(--muted); flex:0 1 300px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .tour-label b{color:var(--text)}
+  .progress{flex:1; height:6px; background:rgba(148,163,184,.12); border-radius:99px; overflow:hidden; min-width:120px}
+  #progressFill{height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,var(--sc,#38bdf8),#a78bfa); transition:width .35s ease}
+  .dots{display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end}
+  .dot{
+    width:22px; height:20px; border-radius:6px; border:1px solid var(--line);
+    background:transparent; color:var(--dim); font-size:10px; font-weight:700;
+    display:grid; place-items:center; padding:0; transition:all .15s ease;
+  }
+  .dot:hover{border-color:var(--sc); color:var(--text)}
+  .dot.done{background:color-mix(in srgb, var(--sc) 18%, transparent); color:var(--sc); border-color:color-mix(in srgb, var(--sc) 35%, transparent)}
+  .dot.cur{background:var(--sc); color:#06101f; border-color:var(--sc); box-shadow:0 0 12px color-mix(in srgb, var(--sc) 60%, transparent)}
+
+  /* ---------- layout ---------- */
+  .layout{
+    display:grid; grid-template-columns:minmax(0,1fr) 375px; gap:16px;
+    padding:0 22px 30px; align-items:start;
+  }
+  .layout > *{min-width:0}
+  @media (max-width:1520px){
+    .layout{grid-template-columns:1fr}
+    .side{position:static !important; max-height:none !important; overflow:visible !important;
+          display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); align-items:start}
+  }
+  @media (max-width:920px){ .side{grid-template-columns:1fr} }
+
+  /* ---------- stage ---------- */
+  .stage{
+    background:linear-gradient(180deg, rgba(15,23,42,.85), rgba(11,17,32,.92));
+    border:1px solid var(--line); border-radius:18px; overflow:clip;
+    box-shadow:0 20px 50px rgba(0,0,0,.35);
+  }
+  .stage:fullscreen{border-radius:0; display:flex; flex-direction:column; background:#070b16}
+  .diagram-scroll{overflow:auto; padding:6px 6px 170px; background:
+    radial-gradient(circle at 1px 1px, rgba(148,163,184,.09) 1px, transparent 0) 0 0/26px 26px;}
+  .stage:fullscreen .diagram-scroll{flex:1; display:flex; align-items:center; padding-bottom:10px}
+  #diagram{width:100%; height:auto; display:block; min-width:1020px; user-select:none}
+  .stage:fullscreen #diagram{min-width:0; max-height:100%}
+
+  /* caption — floating HUD, stays visible while the tall diagram scrolls */
+  .caption{
+    position:sticky; bottom:12px; margin:0 12px 12px; padding:13px 18px 15px;
+    border:1px solid color-mix(in srgb, var(--sc,#38bdf8) 35%, transparent); border-radius:14px;
+    background:rgba(8,13,25,.93); backdrop-filter:blur(10px);
+    box-shadow:0 10px 34px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.03) inset;
+  }
+  .stage:fullscreen .caption{position:static; margin:0; border-radius:0; backdrop-filter:none; border-left:0; border-right:0; border-bottom:0}
+  .cap-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px}
+  .cap-num{font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--sc,#38bdf8)}
+  .pill{font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; border:1px solid var(--line); white-space:nowrap}
+  .pill.method{font-family:var(--mono); color:#e2e8f0; background:rgba(148,163,184,.1); border-color:rgba(148,163,184,.25)}
+  .pill.tag{color:var(--sc,#38bdf8); background:color-mix(in srgb, var(--sc,#38bdf8) 12%, transparent); border-color:color-mix(in srgb, var(--sc,#38bdf8) 35%, transparent)}
+  .caption h2{margin:0; font-size:17px; font-weight:800; letter-spacing:.01em; width:100%}
+  .caption p{margin:6px 0 0; color:#b6c4da; font-size:13.5px; line-height:1.58; max-width:1100px}
+  .caption p code, .card code{font-family:var(--mono); font-size:12px; background:rgba(148,163,184,.13); padding:1px 5px; border-radius:5px; color:#dbe7fa}
+
+  /* ---------- side ---------- */
+  .side{display:flex; flex-direction:column; gap:14px; position:sticky; top:14px; max-height:calc(100vh - 28px); overflow:auto; padding-right:2px}
+  .card{
+    background:linear-gradient(180deg, rgba(16,26,46,.92), rgba(11,18,34,.95));
+    border:1px solid var(--line); border-radius:16px; padding:16px;
+    box-shadow:0 12px 34px rgba(0,0,0,.28);
+  }
+  .card h3{margin:0; font-size:16px; font-weight:800; letter-spacing:.01em}
+  .kind-chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:10px; font-weight:800; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--c,#38bdf8); margin-bottom:6px;
+  }
+  .kind-chip::before{content:""; width:8px; height:8px; border-radius:3px; background:var(--c,#38bdf8); box-shadow:0 0 8px var(--c,#38bdf8)}
+  .file-desc{margin:8px 0 10px; color:#b6c4da; font-size:13px; line-height:1.55}
+  .points{margin:0 0 12px; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px}
+  .points li{position:relative; padding-left:16px; font-size:12.5px; color:#c3d0e4; line-height:1.45}
+  .points li::before{content:""; position:absolute; left:2px; top:7px; width:6px; height:6px; border-radius:50%; background:var(--c,#38bdf8); opacity:.85}
+  .file-list{display:flex; flex-direction:column; gap:8px}
+  .file-row{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    background:rgba(148,163,184,.06); border:1px solid rgba(148,163,184,.12);
+    border-radius:11px; padding:9px 10px; transition:border-color .15s ease;
+  }
+  .file-row:hover{border-color:rgba(148,163,184,.32)}
+  .fname{font-family:var(--mono); font-size:12px; font-weight:700; color:#e8f0fd; word-break:break-all}
+  .fnote{font-size:11.5px; color:var(--muted); margin-top:1px; line-height:1.4}
+  .fpath{font-family:var(--mono); font-size:10px; color:var(--dim); margin-top:3px; word-break:break-all}
+  .fbtns{display:flex; flex-direction:column; gap:5px; flex:none}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:4px; text-decoration:none;
+    font-size:10.5px; font-weight:700; padding:5px 8px; border-radius:8px; white-space:nowrap;
+    background:linear-gradient(135deg,#0ea5e9,#6366f1); color:#fff; border:1px solid transparent;
+    transition:filter .15s ease, transform .15s ease;
+  }
+  .btn:hover{filter:brightness(1.12); transform:translateY(-1px)}
+  .btn.ghost{background:transparent; color:#bfd0e8; border:1px solid rgba(148,163,184,.28)}
+  .btn.ghost:hover{border-color:rgba(148,163,184,.55); background:rgba(148,163,184,.08)}
+  .code{
+    margin:12px 0 0; padding:11px 12px; border-radius:11px; overflow:auto; max-height:260px;
+    background:#060a14; border:1px solid rgba(148,163,184,.16);
+    font-family:var(--mono); font-size:11px; line-height:1.55; color:#cbd8ee;
+    white-space:pre; tab-size:4;
+  }
+  .code .c{color:#64748b; font-style:italic}
+  .code .k{color:#93c5fd}
+  .code .s{color:#86efac}
+  .code .a{color:#fcd34d}
+  .step-files{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600;
+    padding:4px 10px; border-radius:999px; border:1px solid rgba(148,163,184,.2);
+    background:rgba(148,163,184,.07); color:#c7d4e8; transition:all .15s ease;
+  }
+  .chip:hover{border-color:var(--c,#38bdf8); color:#fff}
+  .chip i{width:7px; height:7px; border-radius:50%; background:var(--c,#38bdf8); display:inline-block}
+  .side-title{font-size:11px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; color:var(--dim); margin:0 0 8px}
+
+  /* legend */
+  .legend{display:grid; grid-template-columns:1fr 1fr; gap:7px 12px}
+  .lg{display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted)}
+  .lg i{width:9px; height:9px; border-radius:3px; flex:none; box-shadow:0 0 8px currentColor}
+  .hint{margin:11px 0 0; padding-top:10px; border-top:1px dashed rgba(148,163,184,.16); font-size:11.5px; color:var(--dim); line-height:1.5}
+  kbd{font-family:var(--mono); font-size:10.5px; border:1px solid rgba(148,163,184,.3); border-bottom-width:2px; border-radius:5px; padding:0 5px; color:#cbd5e1; background:rgba(148,163,184,.08)}
+
+  /* ---------- SVG classes ---------- */
+  #diagram text{font-family:var(--sans)}
+  .lane-bg{fill:rgba(148,163,184,.032); stroke:rgba(148,163,184,.10); stroke-width:1}
+  .lane-label{font-size:10.5px; font-weight:800; letter-spacing:.14em; fill:#7c8ea9}
+  .sec-label{font-size:11px; font-weight:800; letter-spacing:.14em; fill:#8fa2be}
+  .node{cursor:pointer; transition:opacity .3s ease}
+  .node .node-box{fill:#0e1729; stroke:rgba(148,163,184,.26); stroke-width:1.15; transition:stroke .22s ease, fill .22s ease, stroke-width .22s ease}
+  .node .node-badge{font-size:9px; font-weight:800; letter-spacing:.13em; fill:var(--c,#38bdf8)}
+  .node .node-title{font-weight:750; fill:#f1f5f9}
+  .node .node-sub{font-size:10.4px; fill:#8ea0bb}
+  .node:hover .node-box{stroke:rgba(226,232,240,.6); fill:#111c33}
+  .node.neighbor .node-box{stroke:color-mix(in srgb, var(--c,#38bdf8) 55%, transparent)}
+  .node.visited:not(.active) .node-box{stroke:color-mix(in srgb, var(--c,#38bdf8) 30%, transparent)}
+  .node.selected .node-box{stroke:#e2e8f0; stroke-width:1.8; stroke-dasharray:none}
+  .node.active{animation:breathe 1.7s ease-in-out infinite}
+  .node.active .node-box{stroke:var(--c,#38bdf8); stroke-width:2.1; fill:#111e37}
+  .node.active .node-title{fill:#ffffff}
+  .node.active .node-sub{fill:#cbd8ee}
+  .node.dimmed{opacity:.3}
+  .node.dimmed:hover, .node.selected{opacity:1}
+  .node.neighbor{opacity:.95}
+  @keyframes breathe{
+    0%,100%{filter:drop-shadow(0 0 4px var(--glow, rgba(56,189,248,.45)))}
+    50%{filter:drop-shadow(0 0 15px var(--glow, rgba(56,189,248,.45)))}
+  }
+  .kind-boot{--c:#a78bfa; --glow:rgba(167,139,250,.5)}
+  .kind-client{--c:#38bdf8; --glow:rgba(56,189,248,.5)}
+  .kind-security{--c:#f472b6; --glow:rgba(244,114,182,.5)}
+  .kind-web{--c:#60a5fa; --glow:rgba(96,165,250,.5)}
+  .kind-api{--c:#818cf8; --glow:rgba(129,140,248,.5)}
+  .kind-service{--c:#34d399; --glow:rgba(52,211,153,.5)}
+  .kind-repo{--c:#fbbf24; --glow:rgba(251,191,36,.5)}
+  .kind-db{--c:#fb7185; --glow:rgba(251,113,133,.5)}
+  .kind-support{--c:#94a3b8; --glow:rgba(148,163,184,.45)}
+
+  .edge{fill:none; stroke:rgba(148,163,184,.15); stroke-width:1.15; stroke-dasharray:3 6; transition:stroke .2s ease, opacity .2s ease}
+  .edge.hot{stroke-width:1.7; stroke-dasharray:6 6; animation:dashmove 1.1s linear infinite; opacity:.95}
+  .edge-active{fill:none; stroke-width:2.6; stroke-linecap:round}
+  .edge-draw{filter:drop-shadow(0 0 5px var(--sc,#38bdf8))}
+  .trail{fill:none; stroke-width:2.2; stroke-linecap:round; opacity:.42; stroke-dasharray:5 7; animation:dashmove 1.2s linear infinite}
+  @keyframes dashmove{to{stroke-dashoffset:-26}}
+  @keyframes packetpulse{0%,100%{opacity:.95}50%{opacity:.65}}
+  .packet-core{animation:packetpulse .9s ease-in-out infinite}
+  .arrival-ring{fill:none; stroke-width:2; animation:ringout 1.4s ease-out forwards}
+  @keyframes ringout{from{opacity:.9; r:8} to{opacity:0; r:34}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">TD</div>
+    <div>
+      <h1>TurfDesk · Animated Project Workflow</h1>
+      <p class="sub">Spring Boot 3.3.5 · Java 17 · JSP + REST · Spring Security (session + JWT) · MySQL 8 — click any node to open its file</p>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="ctl" id="btnPrev" title="Previous step (←)">◀ Prev</button>
+    <button class="ctl primary" id="btnPlay" title="Play / pause (Space)">▶ Play tour</button>
+    <button class="ctl" id="btnNext" title="Next step (→)">Next ▶</button>
+    <button class="ctl" id="btnRestart" title="Restart scenario">↻</button>
+    <button class="ctl" id="btnSpeed" title="Playback speed">1×</button>
+    <button class="ctl" id="btnFull" title="Fullscreen stage">⛶ Full</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="Workflow scenarios"></nav>
+
+<div class="tourbar">
+  <div class="tour-label" id="tourLabel"></div>
+  <div class="progress"><div id="progressFill"></div></div>
+  <div class="dots" id="stepDots"></div>
+</div>
+
+<main class="layout">
+  <section class="stage" id="stage">
+    <div class="diagram-scroll" id="diagramScroll">
+      <svg id="diagram" viewBox="0 0 1560 1128" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="caption" id="caption">
+      <div class="cap-top">
+        <span class="cap-num" id="capNum"></span>
+        <span class="pill method" id="capMethod"></span>
+        <span class="pill tag" id="capTag"></span>
+      </div>
+      <h2 id="capTitle"></h2>
+      <p id="capText"></p>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card" id="fileCard"></div>
+    <div class="card">
+      <p class="side-title">Layers &amp; colours</p>
+      <div class="legend" id="legend"></div>
+      <p class="hint">
+        <b>How to read it:</b> each request starts at the <b>Client</b> (left), passes the
+        <b>Security</b> layer, hits a <b>Controller</b>, then a <b>Service</b>, a
+        <b>Repository</b>, and finally the <b>MySQL</b> database. Responses travel back the same way.<br><br>
+        <b>Controls:</b> <kbd>Space</kbd> play/pause · <kbd>←</kbd>/<kbd>→</kbd> steps · click any node to jump to its source file.
+      </p>
+    </div>
+  </aside>
+</main>
+
+<script>
+"use strict";
+const REPO_ROOT = 'D:/projects/WJT_Project';
+const J = 'src/main/java/com/reservation/';
+const JSP = 'src/main/webapp/WEB-INF/jsp/';
+const T = 'src/test/java/com/reservation/';
+const RES = 'src/main/resources/';
+
+const KIND_LABEL = {
+  boot:'BOOT / CONFIG', client:'ACTOR / VIEW', security:'SECURITY', web:'WEB CONTROLLER',
+  api:'API CONTROLLER', service:'SERVICE', repo:'REPOSITORY', db:'DATABASE', support:'SUPPORT'
+};
+
+/* =====================================================================
+   NODES — geometry + metadata + file links + code excerpts
+   ===================================================================== */
+const NODES = [
+  /* ---------------- BOOT STRIP ---------------- */
+  { id:'pom', kind:'boot', x:40, y:78, w:276, h:84, title:'pom.xml',
+    sub:['Maven · Spring Boot 3.3.5 · Java 17','WAR · Web, JPA, Security, JJWT, JSP'],
+    desc:'Maven project descriptor: Spring Boot 3.3.5 parent, Java 17, WAR packaging and every dependency (Web MVC, Data JPA, Security + taglibs, Validation, JJWT 0.12.5, embedded Tomcat/Jasper, JSTL, MySQL driver, test stack with H2).',
+    points:[
+      '<code>./mvnw.cmd spring-boot:run</code> starts the app; <code>package</code> builds <code>target/turf-desk-reservation-1.0.0.war</code>',
+      'Tomcat + Jasper are <code>provided</code>; MySQL connector is <code>runtime</code>; H2 is <code>test</code> only'
+    ],
+    code:`<parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.3.5</version>
+</parent>
+<packaging>war</packaging>
+<properties><java.version>17</java.version></properties>`,
+    files:[{name:'pom.xml', path:'pom.xml', note:'Build descriptor & dependencies'}] },
+
+  { id:'app', kind:'boot', x:340, y:78, w:276, h:84, title:'TurfDeskApplication.java',
+    sub:['main() → SpringApplication.run()','extends SpringBootServletInitializer'],
+    desc:'Application entry point. main() boots the Spring context and scans com.reservation; overriding configure() also lets the WAR be deployed on an external Tomcat.',
+    points:['<code>@SpringBootApplication</code> = @Configuration + @EnableAutoConfiguration + @ComponentScan','Component scanning discovers every controller, service, repository, config and filter'],
+    code:`@SpringBootApplication
+public class TurfDeskApplication extends SpringBootServletInitializer {
+    @Override
+    protected SpringApplicationBuilder configure(SpringApplicationBuilder builder) {
+        return builder.sources(TurfDeskApplication.class);
+    }
+    public static void main(String[] args) {
+        SpringApplication.run(TurfDeskApplication.class, args);
+    }
+}`,
+    files:[{name:'TurfDeskApplication.java', path:J+'TurfDeskApplication.java', note:'Boot entry point'}] },
+
+  { id:'props', kind:'boot', x:640, y:78, w:276, h:84, title:'application.properties',
+    sub:['port 8080 · MySQL DS · ddl validate','JWT secret + 24h expiry · JSP resolver'],
+    desc:'Single configuration file: HTTP port, MySQL datasource with env-var overrides, JPA/Hibernate behaviour, schema.sql initialization, JSP view resolver and JWT settings.',
+    points:[
+      '<code>DB_URL</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code>, <code>JWT_SECRET</code>, <code>JWT_EXPIRATION_MS</code> override the defaults',
+      '<code>ddl-auto=validate</code>: schema.sql owns the schema, Hibernate only verifies entities match it',
+      '<code>open-in-view=false</code> — lazy loading must happen inside @Transactional'
+    ],
+    code:`server.port=8080
+spring.datasource.url=\${DB_URL:jdbc:mysql://localhost:3306/turf_desk_db?...}
+spring.jpa.hibernate.ddl-auto=validate
+spring.sql.init.mode=always
+spring.mvc.view.prefix=/WEB-INF/jsp/
+spring.mvc.view.suffix=.jsp
+app.jwt.secret=\${JWT_SECRET:TurfDesk...}
+app.jwt.expiration-ms=\${JWT_EXPIRATION_MS:86400000}`,
+    files:[{name:'application.properties', path:RES+'application.properties', note:'Runtime configuration'},
+           {name:'application-test.properties', path:'src/test/resources/application-test.properties', note:'H2 profile used by tests'}] },
+
+  { id:'schema', kind:'boot', x:940, y:78, w:276, h:84, title:'schema.sql',
+    sub:['spring.sql.init.mode=always · 5 tables','CHECK + UNIQUE constraints'],
+    desc:'MySQL 8 schema executed on every startup (CREATE TABLE IF NOT EXISTS). Defines users, venues, time_slots, bookings and notifications with foreign keys, CHECK constraints and the double-booking guard.',
+    points:[
+      '<code>bookings.active_lock</code> is a generated column: 1 when CONFIRMED, NULL when CANCELLED',
+      '<code>UNIQUE(slot_id, active_lock)</code> allows many NULLs but only one active booking per slot',
+      '<code>time_slots</code> has <code>UNIQUE(venue_id, slot_date, start_time)</code> and ON DELETE CASCADE from venues'
+    ],
+    code:`CREATE TABLE IF NOT EXISTS bookings (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    slot_id BIGINT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'CONFIRMED',
+    active_lock TINYINT AS (IF(status = 'CONFIRMED', 1, NULL)) STORED,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    cancelled_at TIMESTAMP NULL,
+    CONSTRAINT fk_bookings_user FOREIGN KEY (user_id) REFERENCES users(id),
+    CONSTRAINT fk_bookings_slot FOREIGN KEY (slot_id) REFERENCES time_slots(id),
+    CONSTRAINT chk_bookings_status CHECK (status IN ('CONFIRMED', 'CANCELLED')),
+    CONSTRAINT uq_active_slot_booking UNIQUE (slot_id, active_lock)
+);`,
+    files:[{name:'schema.sql', path:RES+'schema.sql', note:'Tables, FKs, constraints'}] },
+
+  { id:'seeder', kind:'boot', x:1240, y:78, w:276, h:84, title:'DataSeeder.java',
+    sub:['@Profile("!test") CommandLineRunner','3 demo users + venue + 24 slots + booking'],
+    desc:'CommandLineRunner that runs once at startup (outside the test profile) and idempotently ensures demo data exists: three accounts, one venue, hourly slots for today and tomorrow, and one booking.',
+    points:[
+      'Accounts: <code>admin@example.com</code> (ADMIN), <code>owner@example.com</code> (OWNER), <code>user@example.com</code> (USER) — password <code>password123</code>',
+      'Venue: GreenField 5-a-Side Turf, Pune, ₹1200/h · slots 08:00–20:00 for today + tomorrow',
+      'Every step checks existing rows first, so restarts never duplicate data'
+    ],
+    files:[{name:'DataSeeder.java', path:J+'config/DataSeeder.java', note:'Idempotent demo data seeder'}] },
+
+  /* ---------------- CLIENT LANE ---------------- */
+  { id:'client', kind:'client', x:31, y:320, w:164, h:120, title:'Browser / API Client',
+    sub:['Web UI: JSP + session cookie','REST API + Bearer JWT','Every flow starts here →'],
+    desc:'The two kinds of callers. Web visitors use server-rendered JSP pages protected by a session cookie and CSRF tokens. API clients call /api/v1/** with an Authorization: Bearer <jwt> header.',
+    points:['Web entry: /, /login, /register, /venues/{id}, /bookings/**, /owner/**, /admin/**, /notifications','API entry: /api/v1/auth/**, /api/v1/venues/**, /api/v1/bookings/**'],
+    files:[{name:'README.md', path:'README.md', note:'Quick start, demo accounts, endpoints'},
+           {name:'TurfDesk.postman_collection.json', path:'docs/TurfDesk.postman_collection.json', note:'Ready-made API requests'}] },
+
+  { id:'jsp', kind:'client', x:31, y:560, w:164, h:170, title:'JSP Views',
+    sub:['WEB-INF/jsp/','index · venue-detail','login · register','my-bookings','owner-dashboard · venue-form','notifications','admin/* (4 pages)'],
+    desc:'Server-rendered views under /WEB-INF/jsp (not directly reachable from the browser). Spring\'s InternalResourceViewResolver prefixes /WEB-INF/jsp/ and suffixes .jsp; Jasper + JSTL render HTML with Bootstrap 5. header.jsp / footer.jsp carry the navbar and unread badge.',
+    points:['Controllers return a view name such as <code>"venue-detail"</code> or <code>"redirect:/bookings/my"</code>','JSTL + Spring Security taglibs render the navbar per role'],
+    files:[
+      {name:'index.jsp', path:JSP+'index.jsp', note:'Home + venue search cards'},
+      {name:'venue-detail.jsp', path:JSP+'venue-detail.jsp', note:'Slots for a date + Book buttons'},
+      {name:'login.jsp', path:JSP+'login.jsp', note:'Form login page (POST /login)'},
+      {name:'register.jsp', path:JSP+'register.jsp', note:'Registration form'},
+      {name:'my-bookings.jsp', path:JSP+'my-bookings.jsp', note:'User bookings + cancel'},
+      {name:'owner-dashboard.jsp', path:JSP+'owner-dashboard.jsp', note:'Owner venues, slots, reservations'},
+      {name:'venue-form.jsp', path:JSP+'venue-form.jsp', note:'Shared create/edit venue form'},
+      {name:'notifications.jsp', path:JSP+'notifications.jsp', note:'Notification inbox'},
+      {name:'admin/venues.jsp', path:JSP+'admin/venues.jsp', note:'Admin venue list'},
+      {name:'admin/slots.jsp', path:JSP+'admin/slots.jsp', note:'Admin slot list + generate'},
+      {name:'admin/slot-form.jsp', path:JSP+'admin/slot-form.jsp', note:'Admin single-slot form'},
+      {name:'admin/bookings.jsp', path:JSP+'admin/bookings.jsp', note:'All bookings overview'},
+      {name:'includes/header.jsp', path:JSP+'includes/header.jsp', note:'Navbar + unread badge + alerts'},
+      {name:'includes/footer.jsp', path:JSP+'includes/footer.jsp', note:'Scripts + closing layout'}
+    ] },
+
+  /* ---------------- SECURITY LANE ---------------- */
+  { id:'security', kind:'security', x:231, y:252, w:168, h:104, title:'SecurityConfig',
+    sub:['Two SecurityFilterChains:','① /api/** stateless JWT','② web JSP: session + CSRF','BCrypt · role redirect'],
+    desc:'Central Spring Security configuration with two independent filter chains and shared beans (BCryptPasswordEncoder, AuthenticationManager).',
+    points:[
+      '@Order(1) <code>/api/**</code>: stateless sessions, CSRF off, JSON entry point/denied handler, JWT filter before UsernamePasswordAuthenticationFilter',
+      'Public API: POST /api/v1/auth/login, /register; GET /api/v1/venues/** · Writes: OWNER/ADMIN · DELETE bookings: ADMIN',
+      '@Order(2) web: formLogin at /login (usernameParameter=email), CSRF on, role-based success redirect (ADMIN→/admin/venues, OWNER→/owner/dashboard, else /)'
+    ],
+    code:`http.securityMatcher("/api/**")
+    .csrf(AbstractHttpConfigurer::disable)
+    .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+    .authorizeHttpRequests(auth -> auth
+        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/register/**").permitAll()
+        .requestMatchers(HttpMethod.GET, "/api/v1/venues/**").permitAll()
+        .requestMatchers("/api/v1/venues/**").hasAnyRole("OWNER", "ADMIN")
+        .requestMatchers(HttpMethod.DELETE, "/api/v1/bookings/**").hasRole("ADMIN")
+        .anyRequest().authenticated())
+    .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);`,
+    files:[{name:'SecurityConfig.java', path:J+'config/SecurityConfig.java', note:'Both filter chains + beans'}] },
+
+  { id:'jwtfilter', kind:'security', x:231, y:370, w:168, h:100, title:'JwtAuthenticationFilter',
+    sub:['OncePerRequestFilter','Bearer → validate →','SecurityContext'],
+    desc:'Runs once per request in both chains, before UsernamePasswordAuthenticationFilter. When an Authorization: Bearer header is present it validates the token and populates the SecurityContext; otherwise the request simply continues (anonymous or session-authenticated).',
+    points:['Invalid or expired token → context cleared → API entry point answers 401 JSON','Works together with session auth on web pages because it only acts when a Bearer header exists'],
+    code:`String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+if (header == null || !header.startsWith("Bearer ")) {
+    filterChain.doFilter(request, response); return;
+}
+try {
+    String email = jwtService.extractUsername(token);
+    UserDetails user = userDetailsService.loadUserByUsername(email);
+    if (jwtService.isTokenValid(token, user)) {
+        var auth = new UsernamePasswordAuthenticationToken(
+            user, null, user.getAuthorities());
+        SecurityContextHolder.getContext().setAuthentication(auth);
+    }
+} catch (JwtException | IllegalArgumentException ex) {
+    SecurityContextHolder.clearContext();
+}
+filterChain.doFilter(request, response);`,
+    files:[{name:'JwtAuthenticationFilter.java', path:J+'security/JwtAuthenticationFilter.java', note:'Bearer token → SecurityContext'}] },
+
+  { id:'resthandlers', kind:'security', x:231, y:484, w:168, h:92, title:'REST Auth Handlers',
+    sub:['RestAuthenticationEntryPoint','RestAccessDeniedHandler','→ 401 / 403 JSON'],
+    desc:'JSON equivalents of a login page and an access-denied page, wired only into the /api/** chain via exceptionHandling().',
+    points:['RestAuthenticationEntryPoint: no/invalid authentication → 401 ApiErrorResponse JSON','RestAccessDeniedHandler: authenticated but wrong role → 403 JSON'],
+    files:[{name:'RestAuthenticationEntryPoint.java', path:J+'security/RestAuthenticationEntryPoint.java', note:'401 JSON for /api/**'},
+           {name:'RestAccessDeniedHandler.java', path:J+'security/RestAccessDeniedHandler.java', note:'403 JSON for /api/**'}] },
+
+  { id:'scheduler', kind:'security', x:231, y:660, w:168, h:124, title:'NotificationScheduler',
+    sub:['@EnableScheduling','fixedRate = 60_000 ms','confirmed bookings','starting in ~30 min','→ reminder notification'],
+    desc:'Background job that keeps running after startup. Every 60 seconds it finds CONFIRMED bookings whose slot starts in about 30 minutes and creates one reminder notification per booking.',
+    points:['Window: now + 29 min … now + 31 min (catches the ~30 minute mark even with clock drift)','Skips bookings that already have a notification (NotificationRepository.findRelatedBookingIds)','Runs in its own @Transactional method — independent of any HTTP request'],
+    code:`@Scheduled(fixedRate = 60_000) // every 60 seconds
+@Transactional
+public void sendUpcomingBookingReminders() {
+    LocalDateTime nowLocal = LocalDateTime.ofInstant(Instant.now(), ZoneId.systemDefault());
+    LocalDateTime windowStart = nowLocal.plusMinutes(29);
+    LocalDateTime windowEnd   = nowLocal.plusMinutes(31);
+    List<Booking> upcoming = bookingRepository.findConfirmedBookingsInTimeWindow(
+        windowStart.toLocalDate(), windowEnd.toLocalDate(),
+        windowStart.toLocalTime(), windowEnd.toLocalTime());
+    ...
+    notificationRepository.save(new Notification(user,
+        "Reminder: Your booking at ... starts at ... Please arrive 15 minutes early ...",
+        booking.getId()));
+}`,
+    files:[{name:'NotificationScheduler.java', path:J+'config/NotificationScheduler.java', note:'Minute-by-minute reminder job'}] },
+
+  /* ---------------- WEB CONTROLLERS ---------------- */
+  { id:'home', kind:'web', x:435, y:252, w:200, h:76, title:'HomeController',
+    sub:['GET / · GET /venues/{id}','public browse + slot view'],
+    desc:'Public web controller. GET / lists active venues with optional type/city filters (index.jsp). GET /venues/{id}?date= shows one venue with its hourly slots for the selected date (venue-detail.jsp).',
+    points:['No authentication needed — both URLs are permitted in the web security chain','Delegates to VenueService and TimeSlotService; never touches repositories directly'],
+    code:`@GetMapping("/")
+public String home(@RequestParam(required = false) VenueType type,
+                   @RequestParam(required = false) String city, Model model) {
+    model.addAttribute("venues", venueService.searchVenues(type, city));
+    model.addAttribute("venueTypes", VenueType.values());
+    return "index";
+}
+
+@GetMapping("/venues/{id}")
+public String venueDetail(@PathVariable Long id,
+        @RequestParam(required = false)
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date, Model model) {
+    LocalDate selectedDate = (date != null) ? date : LocalDate.now();
+    model.addAttribute("venue", venueService.getVenue(id));
+    model.addAttribute("slots", timeSlotService.getSlotsForDate(id, selectedDate));
+    return "venue-detail";
+}`,
+    files:[{name:'HomeController.java', path:J+'controller/web/HomeController.java', note:'Public pages: / and /venues/{id}'}] },
+
+  { id:'authweb', kind:'web', x:435, y:340, w:200, h:84, title:'AuthController',
+    sub:['GET/POST /register','GET /login (form page)'],
+    desc:'Web registration flow + the login page. GET /login returns login.jsp; the actual POST /login is intercepted by Spring Security\'s formLogin filter, not by this controller. POST /register validates the form and calls UserService.register, then redirects to /login.',
+    points:['Validation errors re-render register.jsp with BindingResult','BusinessRuleException (duplicate email) → error message on register.jsp'],
+    files:[{name:'AuthController.java', path:J+'controller/web/AuthController.java', note:'Registration form + login page'}] },
+
+  { id:'bookingweb', kind:'web', x:435, y:436, w:200, h:84, title:'BookingWebController',
+    sub:['POST /bookings/book','/bookings/my · /{id}/cancel'],
+    desc:'Session-based booking endpoints (the class maps to /bookings). Resolves the logged-in user from the SecurityContext principal, books or cancels through BookingService, and redirects with flash messages.',
+    points:['POST /bookings/book: params slotId, venueId, date → on success redirect /bookings/my','On SlotAlreadyBookedException / BusinessRuleException redirects back to /venues/{venueId}?date=… with an error','POST /bookings/{id}/cancel → redirects to /bookings/my'],
+    files:[{name:'BookingWebController.java', path:J+'controller/web/BookingWebController.java', note:'Book, list and cancel via session'}] },
+
+  { id:'ownerweb', kind:'web', x:435, y:532, w:200, h:96, title:'OwnerWebController',
+    sub:['/owner/dashboard','/owner/venues/**','POST /owner/venues/{id}/slots'],
+    desc:'Owner/Admin area (/owner/**, requires ROLE_OWNER or ROLE_ADMIN): dashboard with own venues and reservations, venue create/edit/delete forms, and hourly slot generation for a venue.',
+    points:['dashboard(): getOwnerVenues(ownerId) + getOwnerBookings(ownerId)','Creating/editing calls VenueService.createVenue/updateVenue — ownership asserted in the service','Generating slots calls TimeSlotService.generateHourlySlots(venueId, form, owner)'],
+    files:[{name:'OwnerWebController.java', path:J+'controller/web/OwnerWebController.java', note:'Owner dashboard, venue CRUD, slot generation'}] },
+
+  { id:'adminweb', kind:'web', x:435, y:640, w:200, h:112, title:'AdminWebController',
+    sub:['/admin/venues · /admin/slots','/admin/bookings','CRUD + toggle active'],
+    desc:'Admin-only management area (/admin/**, ROLE_ADMIN). Full CRUD for venues (incl. activate/deactivate) and time slots (incl. bulk generate), plus an overview of every booking with cancel.',
+    points:['Venues: list, new, edit, delete, toggle active','Slots: list per venue+date, create, edit, delete, generate hourly range','Bookings: list all (getAllBookings) and cancel'],
+    files:[{name:'AdminWebController.java', path:J+'controller/web/AdminWebController.java', note:'Admin JSP management pages'}] },
+
+  { id:'notifweb', kind:'web', x:435, y:764, w:200, h:96, title:'NotificationWebController',
+    sub:['GET /notifications','POST /notifications/{id}/read','POST /notifications/read-all'],
+    desc:'Notification inbox pages for the logged-in user: list all notifications with unread count, mark one as read, or mark everything as read.',
+    points:['Calls NotificationService.getUserNotifications / getUnreadCount / markAsRead / markAllAsRead','Ownership of a notification is verified inside NotificationService.markAsRead'],
+    files:[{name:'NotificationWebController.java', path:J+'controller/web/NotificationWebController.java', note:'Inbox + read / read-all'}] },
+
+  { id:'globalattrs', kind:'web', x:435, y:872, w:200, h:86, title:'GlobalModelAttributes',
+    sub:['@ControllerAdvice','unreadNotificationCount','→ navbar badge every JSP'],
+    desc:'@ControllerAdvice that runs before every JSP view. When a user is logged in it adds unreadNotificationCount to the model (0 for anonymous) so the navbar can show the unread badge.',
+    points:['Calls UserService.getByEmail(principal) then NotificationService.getUnreadCount(user)','Any failure falls back to 0 so page rendering never breaks'],
+    files:[{name:'GlobalModelAttributes.java', path:J+'controller/web/GlobalModelAttributes.java', note:'Unread badge for every JSP model'}] },
+
+  /* ---------------- API CONTROLLERS ---------------- */
+  { id:'authapi', kind:'api', x:649, y:252, w:198, h:92, title:'AuthRestController',
+    sub:['/api/v1/auth','register · login · me · logout'],
+    desc:'Stateless authentication REST endpoints. POST /register (201) creates a USER or OWNER and immediately returns a JWT; POST /login verifies credentials through AuthenticationManager; GET /me returns the current profile; POST /logout just tells the client to discard the token.',
+    points:['Response: <code>AuthResponse(token, "Bearer", expiresInSeconds, UserProfileResponse)</code>','register delegates to UserService.register; login uses AuthenticationManager then UserService.getByEmail','JWT is created by JwtService.generateToken(user)'],
+    code:`@PostMapping("/login")
+public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+    authenticationManager.authenticate(
+        new UsernamePasswordAuthenticationToken(request.email(), request.password()));
+    return buildResponse(userService.getByEmail(request.email()));
+}
+
+@PostMapping("/register")
+public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
+    User user = userService.register(request);
+    return ResponseEntity.status(HttpStatus.CREATED).body(buildResponse(user));
+}`,
+    files:[{name:'AuthRestController.java', path:J+'controller/api/AuthRestController.java', note:'/api/v1/auth/**'}] },
+
+  { id:'venueapi', kind:'api', x:649, y:352, w:198, h:104, title:'VenueRestController',
+    sub:['/api/v1/venues','CRUD · GET /{id}/slots','POST /{id}/slots/generate'],
+    desc:'REST API for venues and their slots. Reads are public; creating, updating, deleting venues and generating slots require an OWNER or ADMIN token (enforced in SecurityConfig).',
+    points:['GET /api/v1/venues?type=&city= → searchVenues; GET /{id} → getVenue','POST / PUT /{id} / DELETE /{id} → VenueService (ownership asserted with the user from the JWT)','GET /{id}/slots?date= → TimeSlotService.getSlotsForDate · POST /{id}/slots/generate → generateHourlySlots (201)'],
+    files:[{name:'VenueRestController.java', path:J+'controller/api/VenueRestController.java', note:'/api/v1/venues/**'}] },
+
+  { id:'bookingapi', kind:'api', x:649, y:470, w:198, h:112, title:'BookingRestController',
+    sub:['/api/v1/bookings','POST · GET /my · GET /{id}','PATCH /{id}/cancel · DELETE (ADMIN)'],
+    desc:'REST booking endpoints. Every operation resolves the current user from the authenticated principal and delegates to BookingService, which enforces all business rules and ownership.',
+    points:['POST /api/v1/bookings → 201 Created BookingResponse (body: slotId)','GET /api/v1/bookings/my · GET /{id} (booker, venue owner or ADMIN only)','PATCH /{id}/cancel → cancelBooking · DELETE /{id} → ADMIN only, hard delete'],
+    files:[{name:'BookingRestController.java', path:J+'controller/api/BookingRestController.java', note:'/api/v1/bookings/**'}] },
+
+  { id:'exceptionhandler', kind:'api', x:649, y:596, w:198, h:104, title:'GlobalExceptionHandler',
+    sub:['@RestControllerAdvice (api)','400 · 401 · 403','404 · 409 → ApiErrorResponse'],
+    desc:'Central error translation for the REST package only (basePackages = com.reservation.controller.api). Every handler returns an ApiErrorResponse JSON with the right HTTP status; web controllers instead handle errors with try/catch + flash messages.',
+    points:['ResourceNotFoundException → 404 · BusinessRuleException + validation → 400','SlotAlreadyBookedException / DataIntegrityViolationException → 409 Conflict','UnauthorizedActionException / AccessDeniedException → 403 · AuthenticationException → 401'],
+    code:`@ExceptionHandler(ResourceNotFoundException.class)
+public ResponseEntity<ApiErrorResponse> handleNotFound(ResourceNotFoundException ex) {
+    return ResponseEntity.status(HttpStatus.NOT_FOUND)
+        .body(new ApiErrorResponse(404, "Not Found", ex.getMessage()));
+}
+
+@ExceptionHandler({SlotAlreadyBookedException.class, DataIntegrityViolationException.class})
+public ResponseEntity<ApiErrorResponse> handleConflict(Exception ex) { ... 409 ... }
+
+@ExceptionHandler(BusinessRuleException.class)
+public ResponseEntity<ApiErrorResponse> handleBusinessRule(BusinessRuleException ex) { ... 400 ... }`,
+    files:[{name:'GlobalExceptionHandler.java', path:J+'exception/GlobalExceptionHandler.java', note:'@RestControllerAdvice for API errors'}] },
+
+  /* ---------------- SERVICES ---------------- */
+  { id:'userservice', kind:'service', x:883, y:252, w:184, h:84, title:'UserService',
+    sub:['register (BCrypt, role guard)','getByEmail · getById'],
+    desc:'User registration and lookups. Rejects duplicate emails, only lets a caller self-assign USER or OWNER (never ADMIN), hashes passwords with BCrypt and saves through UserRepository.',
+    points:['<code>Role assignedRole = (request.getRole() == Role.OWNER) ? Role.OWNER : Role.USER;</code>','Throws BusinessRuleException("An account with this email already exists.") on duplicates'],
+    files:[{name:'UserService.java', path:J+'service/UserService.java', note:'Registration + user lookups'}] },
+
+  { id:'venueservice', kind:'service', x:883, y:348, w:184, h:90, title:'VenueService',
+    sub:['search · create · update','delete (blocked if booked)','ownership guards'],
+    desc:'Venue business logic: public search of active venues, create/update/delete for owners and admins, ownership checks, and a guard that blocks deleting a venue that has bookings.',
+    points:['<code>assertCanManage(venue, actor)</code>: ADMIN or the venue owner, else UnauthorizedActionException (403)','<code>createVenue</code> requires OWNER/ADMIN and sets active=true automatically','<code>deleteVenue</code> throws BusinessRuleException if countBookingsForVenue(id) > 0 — deactivate instead'],
+    files:[{name:'VenueService.java', path:J+'service/VenueService.java', note:'Venue rules + ownership'}] },
+
+  { id:'timeslotservice', kind:'service', x:883, y:450, w:184, h:102, title:'TimeSlotService',
+    sub:['getSlotsForDate → availability','generateHourlySlots','create / update / delete slot'],
+    desc:'All slot logic: availability per date, bulk hourly generation, single-slot CRUD with hour validation, past-date rejection and ownership checks via VenueService.assertCanManage.',
+    points:['<code>getSlotsForDate</code> marks each slot available when its id is not in BookingRepository.findConfirmedSlotIds','<code>generateHourlySlots</code> loops hour → endHour, skips hours that already exist, price = venue.hourlyRate','<code>validateHours</code>: start 0–23, end 1–24, end &gt; start · hour 24 stored as 23:59'],
+    code:`@Transactional
+public List<TimeSlotResponse> generateHourlySlots(Long venueId, GenerateSlotsRequest request, User actor) {
+    Venue venue = venueService.getVenueEntity(venueId);
+    venueService.assertCanManage(venue, actor);
+    if (request.slotDate().isBefore(LocalDate.now()))
+        throw new BusinessRuleException("Cannot generate slots on a past date.");
+    validateHours(request.startHour(), request.endHour());
+    List<TimeSlot> created = new ArrayList<>();
+    for (int hour = request.startHour(); hour < request.endHour(); hour++) {
+        LocalTime start = LocalTime.of(hour, 0);
+        if (!timeSlotRepository.existsByVenueIdAndSlotDateAndStartTime(venueId, request.slotDate(), start))
+            created.add(timeSlotRepository.save(
+                new TimeSlot(venue, request.slotDate(), start, endTimeFor(hour + 1), venue.getHourlyRate())));
+    }
+    return created.stream().map(slot -> TimeSlotResponse.from(slot, true)).toList();
+}`,
+    files:[{name:'TimeSlotService.java', path:J+'service/TimeSlotService.java', note:'Availability + slot generation/CRUD'}] },
+
+  { id:'bookingservice', kind:'service', x:883, y:564, w:184, h:116, title:'BookingService',
+    sub:['bookSlot: lock → checks → save','→ notify · cancelBooking','canView authorization'],
+    desc:'The heart of the system. One @Transactional method books a slot with a pessimistic row lock and business checks, persists the booking, notifies the user; cancel/get/delete enforce ownership rules.',
+    points:['<code>bookSlot</code>: findByIdWithLock → venue active → slot in future → not already CONFIRMED → saveAndFlush → NotificationService.create','Concurrent duplicate → DataIntegrityViolationException from uq_active_slot_booking → SlotAlreadyBookedException (409)','<code>canView</code>: booker OR venue owner OR ADMIN · deleteBooking is ADMIN only · cancel rejects past or already-cancelled bookings'],
+    code:`@Transactional
+public BookingResponse bookSlot(Long slotId, User user) {
+    TimeSlot slot = timeSlotRepository.findByIdWithLock(slotId)
+        .orElseThrow(() -> new ResourceNotFoundException("Time slot not found with id: " + slotId));
+    if (!slot.getVenue().isActive())
+        throw new BusinessRuleException("This venue is currently inactive.");
+    if (LocalDateTime.of(slot.getSlotDate(), slot.getStartTime()).isBefore(LocalDateTime.now()))
+        throw new BusinessRuleException("Cannot book a time slot in the past.");
+    if (bookingRepository.existsBySlotIdAndStatus(slotId, BookingStatus.CONFIRMED))
+        throw new SlotAlreadyBookedException("This hourly slot is already booked.");
+    try {
+        Booking saved = bookingRepository.saveAndFlush(new Booking(user, slot));
+        String message = String.format("Booking confirmed: %s on %s from %s to %s.",
+            slot.getVenue().getName(), slot.getSlotDate(), slot.getStartTime(), slot.getEndTime());
+        notificationService.create(user, message, saved.getId());
+        return BookingResponse.from(saved);
+    } catch (DataIntegrityViolationException ex) {
+        throw new SlotAlreadyBookedException("This hourly slot was just booked by another user.");
+    }
+}`,
+    files:[{name:'BookingService.java', path:J+'service/BookingService.java', note:'Booking, cancel, authorization rules'}] },
+
+  { id:'notificationservice', kind:'service', x:883, y:692, w:184, h:90, title:'NotificationService',
+    sub:['create · unread count','markAsRead / markAllAsRead'],
+    desc:'Creates and manages in-app notifications: inbox listing, unread count for the navbar badge, mark one / all as read. Also verifies the notification belongs to the user before marking it read.',
+    points:['create(user, message, relatedBookingId) — called on booking confirmation and by the scheduler','getUnreadCount pairs with NotificationRepository.countByUserAndReadFalse'],
+    files:[{name:'NotificationService.java', path:J+'service/NotificationService.java', note:'Notification CRUD + unread counters'}] },
+
+  { id:'jwt', kind:'service', x:883, y:794, w:184, h:76, title:'JwtService',
+    sub:['HS256 generate / parse','sub=email + uid/name/role'],
+    desc:'Issues and verifies HS256 JSON Web Tokens using the secret and expiry from application.properties. Subject is the user email; custom claims carry uid, name and role.',
+    points:['generateToken(user): subject=email, claims uid/name/role, issuedAt, expiration, signWith(signingKey)','isTokenValid: subject matches case-insensitively AND expiration is still in the future','Secret must be at least 32 bytes for HS256'],
+    code:`public String generateToken(User user) {
+    Instant now = Instant.now();
+    return Jwts.builder()
+        .subject(user.getEmail())
+        .claim("uid", user.getId())
+        .claim("name", user.getName())
+        .claim("role", user.getRole().name())
+        .issuedAt(Date.from(now))
+        .expiration(Date.from(now.plusMillis(expirationMs)))
+        .signWith(signingKey)
+        .compact();
+}`,
+    files:[{name:'JwtService.java', path:J+'security/JwtService.java', note:'Create / parse / validate JWTs'}] },
+
+  { id:'userdetails', kind:'service', x:883, y:882, w:184, h:76, title:'CustomUserDetailsService',
+    sub:['loadUserByUsername(email)','→ ROLE_USER / OWNER / ADMIN'],
+    desc:'Spring Security UserDetailsService implementation used by both form login and JwtAuthenticationFilter. Loads the user by email (case-insensitive) and maps the Role enum to a ROLE_* authority.',
+    points:['Unknown email → UsernameNotFoundException (login fails with 401 / bad credentials)','Returns org.springframework.security.core.userdetails.User with passwordHash + List.of(SimpleGrantedAuthority("ROLE_" + role))'],
+    files:[{name:'CustomUserDetailsService.java', path:J+'config/CustomUserDetailsService.java', note:'DB user → Spring Security UserDetails'}] },
+
+  /* ---------------- REPOSITORIES ---------------- */
+  { id:'userrepo', kind:'repo', x:1103, y:252, w:186, h:80, title:'UserRepository',
+    sub:['findByEmailIgnoreCase','existsByEmailIgnoreCase'],
+    desc:'Spring Data JPA repository for the users table. Derived query methods only — no SQL written by hand.',
+    points:['findByEmailIgnoreCase → Optional<User> (used by login, JWT filter and currentUser helpers)','existsByEmailIgnoreCase → duplicate-email check during registration'],
+    files:[{name:'UserRepository.java', path:J+'repository/UserRepository.java', note:'User lookups by email'}] },
+
+  { id:'venuerepo', kind:'repo', x:1103, y:344, w:186, h:92, title:'VenueRepository',
+    sub:['searchActiveVenues','(type, city filters)','findByOwnerId · findAll…'],
+    desc:'Venue queries: the public JPQL search over active venues with optional type/city filters, owner listing and admin listing ordered by creation date.',
+    points:['searchActiveVenues(type, city): WHERE v.active = true AND (:type IS NULL OR v.type = :type) AND (:city IS NULL OR LOWER(v.city) LIKE …','findByOwnerIdOrderByCreatedAtDesc → owner dashboard','findAllByOrderByCreatedAtDesc → admin list'],
+    files:[{name:'VenueRepository.java', path:J+'repository/VenueRepository.java', note:'Active search + owner/admin listings'}] },
+
+  { id:'slotrepo', kind:'repo', x:1103, y:448, w:186, h:108, title:'TimeSlotRepository',
+    sub:['findByVenueIdAndSlotDate…','findByIdWithLock 🔒','PESSIMISTIC_WRITE','existsByVenue…StartTime'],
+    desc:'Time slot queries: ordered slots for a venue+date, uniqueness checks, fetch-join lookup with venue, and findByIdWithLock — a pessimistic write lock (SELECT … FOR UPDATE) used while booking.',
+    points:['<code>findByIdWithLock</code> locks the slot row until the booking transaction commits, serializing concurrent attempts','<code>existsByVenueIdAndSlotDateAndStartTime</code> prevents duplicate hours during generation','<code>existsByVenueIdAndSlotDateAndStartTimeAndIdNot</code> allows editing a slot without colliding with itself'],
+    code:`@Lock(LockModeType.PESSIMISTIC_WRITE)
+@Query("SELECT ts FROM TimeSlot ts JOIN FETCH ts.venue WHERE ts.id = :id")
+Optional<TimeSlot> findByIdWithLock(@Param("id") Long id);`,
+    files:[{name:'TimeSlotRepository.java', path:J+'repository/TimeSlotRepository.java', note:'Slot queries + pessimistic lock'}] },
+
+  { id:'bookingrepo', kind:'repo', x:1103, y:568, w:186, h:132, title:'BookingRepository',
+    sub:['existsBySlotIdAndStatus','findConfirmedSlotIds','find…WithDetails JOIN FETCH','findByOwnerIdWithDetails','findConfirmedBookings…','InTimeWindow (scheduler)'],
+    desc:'Booking queries: status existence checks, confirmed slot ids for a venue+date (availability), JOIN FETCH detail loaders for user / owner / admin views, and the scheduler\'s time-window query.',
+    points:['<code>findConfirmedSlotIds(venueId, slotDate)</code> → ids of CONFIRMED bookings shown as unavailable','<code>findByUserIdWithDetails</code> / <code>findByOwnerIdWithDetails</code> / <code>findAllWithDetails</code> / <code>findByIdWithDetails</code> avoid N+1 with JOIN FETCH','<code>findConfirmedBookingsInTimeWindow</code> feeds NotificationScheduler'],
+    code:`@Query("SELECT b.slot.id FROM Booking b WHERE b.slot.venue.id = :venueId " +
+       "AND b.slot.slotDate = :slotDate AND b.status = CONFIRMED")
+Set<Long> findConfirmedSlotIds(@Param("venueId") Long venueId,
+                               @Param("slotDate") LocalDate slotDate);`,
+    files:[{name:'BookingRepository.java', path:J+'repository/BookingRepository.java', note:'Availability, detail loaders, scheduler window'}] },
+
+  { id:'notifrepo', kind:'repo', x:1103, y:712, w:186, h:104, title:'NotificationRepository',
+    sub:['findByUser…OrderByCreatedAt','countByUserAndReadFalse','findRelatedBookingIds','findTop5…Unread'],
+    desc:'Notification queries: inbox ordered newest-first, unread count for the badge, top-5 unread and related booking ids used to avoid duplicate reminders.',
+    points:['<code>countByUserAndReadFalse(user)</code> → navbar unread badge','<code>findRelatedBookingIds(ids)</code> → scheduler dedupe','<code>findTop5ByUserAndReadFalseOrderByCreatedAtDesc</code> → recent unread notifications'],
+    files:[{name:'NotificationRepository.java', path:J+'repository/NotificationRepository.java', note:'Inbox + unread counters + dedupe'}] },
+
+  /* ---------------- DATABASE (custom rendered) ---------------- */
+  { id:'db', kind:'db', x:1324, y:252, w:204, h:460, title:'MySQL 8 · turf_desk_db', sub:[],
+    desc:'MySQL 8 database turf_desk_db, auto-created by createDatabaseIfNotExist=true. schema.sql creates the 5 tables on boot; Hibernate validates entities against them. Repositories talk to it through Hibernate/JPA.',
+    points:['Relations: users 1—* venues (owner_id) · users 1—* bookings · venues 1—* time_slots · time_slots 1—* bookings · users 1—* notifications','Bookings guard: generated column active_lock + UNIQUE(slot_id, active_lock) = one CONFIRMED booking per slot, unlimited CANCELLED history','sql/turf_desk_sample_data.sql optionally seeds 25 extra owners/venues for demos'],
+    code:`-- Double-booking guard
+active_lock TINYINT AS (IF(status = 'CONFIRMED', 1, NULL)) STORED
+CONSTRAINT uq_active_slot_booking UNIQUE (slot_id, active_lock)
+
+-- One slot per venue/date/start time
+CONSTRAINT uq_venue_date_start UNIQUE (venue_id, slot_date, start_time)`,
+    files:[{name:'schema.sql', path:RES+'schema.sql', note:'Tables, FKs, CHECK + UNIQUE constraints'},
+           {name:'turf_desk_sample_data.sql', path:'sql/turf_desk_sample_data.sql', note:'Optional richer sample data'}] },
+
+  /* ---------------- SUPPORT STRIP ---------------- */
+  { id:'entities', kind:'support', x:40, y:1010, w:284, h:84, title:'Entities & Enums · 8 files',
+    sub:['User · Venue · TimeSlot · Booking','Notification · Role · BookingStatus · VenueType'],
+    desc:'JPA entities mapping 1:1 to the five tables (lazy @ManyToOne relations, String enums) plus the enum types. Relations: User 1—* Venue (owner), User 1—* Booking, Venue 1—* TimeSlot, TimeSlot 1—* Booking, User 1—* Notification.',
+    files:[
+      {name:'User.java', path:J+'entity/User.java', note:'users table · role, email unique'},
+      {name:'Venue.java', path:J+'entity/Venue.java', note:'venues table · owner, hourlyRate, active'},
+      {name:'TimeSlot.java', path:J+'entity/TimeSlot.java', note:'time_slots · venue, date, start/end, price'},
+      {name:'Booking.java', path:J+'entity/Booking.java', note:'bookings · user, slot, status, cancelledAt'},
+      {name:'Notification.java', path:J+'entity/Notification.java', note:'notifications · user, message, read'},
+      {name:'Role.java', path:J+'entity/Role.java', note:'enum USER, OWNER, ADMIN'},
+      {name:'BookingStatus.java', path:J+'entity/BookingStatus.java', note:'enum CONFIRMED, CANCELLED'},
+      {name:'VenueType.java', path:J+'entity/VenueType.java', note:'enum TURF'}
+    ] },
+
+  { id:'dtos', kind:'support', x:340, y:1010, w:284, h:84, title:'DTOs & Form Objects · 13 files',
+    sub:['LoginRequest · RegisterRequest · AuthResponse','CreateVenueRequest · BookingResponse …'],
+    desc:'Java records (API payloads / responses and form objects) validated with Jakarta Bean Validation. Controllers never expose entities directly — responses are mapped with static from(...) factories.',
+    files:[
+      {name:'LoginRequest.java', path:J+'dto/LoginRequest.java', note:'email + password'},
+      {name:'RegisterRequest.java', path:J+'dto/RegisterRequest.java', note:'name, email, password, role'},
+      {name:'AuthResponse.java', path:J+'dto/AuthResponse.java', note:'token, type, expiresIn, user'},
+      {name:'UserProfileResponse.java', path:J+'dto/UserProfileResponse.java', note:'id, name, email, role, createdAt'},
+      {name:'CreateVenueRequest.java', path:J+'dto/CreateVenueRequest.java', note:'venue create/update payload'},
+      {name:'VenueResponse.java', path:J+'dto/VenueResponse.java', note:'venue JSON response'},
+      {name:'VenueForm.java', path:J+'dto/VenueForm.java', note:'JSP form-backing object → CreateVenueRequest'},
+      {name:'GenerateSlotsRequest.java', path:J+'dto/GenerateSlotsRequest.java', note:'slotDate, startHour, endHour'},
+      {name:'SlotForm.java', path:J+'dto/SlotForm.java', note:'Admin single-slot form'},
+      {name:'TimeSlotResponse.java', path:J+'dto/TimeSlotResponse.java', note:'slot fields + available flag'},
+      {name:'CreateBookingRequest.java', path:J+'dto/CreateBookingRequest.java', note:'slotId payload'},
+      {name:'BookingResponse.java', path:J+'dto/BookingResponse.java', note:'booking + slot + venue + user summary'},
+      {name:'ApiErrorResponse.java', path:J+'dto/ApiErrorResponse.java', note:'timestamp, status, error, message, fieldErrors'}
+    ] },
+
+  { id:'exceptions', kind:'support', x:640, y:1010, w:284, h:84, title:'Exception Types · 4 files',
+    sub:['BusinessRule · ResourceNotFound','SlotAlreadyBooked · UnauthorizedAction'],
+    desc:'Runtime exceptions thrown by services and translated to HTTP statuses by GlobalExceptionHandler (API) or caught and flashed by web controllers.',
+    files:[
+      {name:'BusinessRuleException.java', path:J+'exception/BusinessRuleException.java', note:'→ 400 Bad Request'},
+      {name:'ResourceNotFoundException.java', path:J+'exception/ResourceNotFoundException.java', note:'→ 404 Not Found'},
+      {name:'SlotAlreadyBookedException.java', path:J+'exception/SlotAlreadyBookedException.java', note:'→ 409 Conflict'},
+      {name:'UnauthorizedActionException.java', path:J+'exception/UnauthorizedActionException.java', note:'→ 403 Forbidden'}
+    ] },
+
+  { id:'tests', kind:'support', x:940, y:1010, w:284, h:84, title:'Tests · 3 + H2 config',
+    sub:['BookingServiceTest · JwtServiceTest','SlotGenerationValidationTest · test profile'],
+    desc:'Spring Boot tests that run against an embedded H2 database (application-test.properties) with the test profile active, so DataSeeder is skipped.',
+    files:[
+      {name:'BookingServiceTest.java', path:T+'BookingServiceTest.java', note:'Booking rules, double-booking, cancel auth'},
+      {name:'JwtServiceTest.java', path:T+'JwtServiceTest.java', note:'Token generation + validation'},
+      {name:'SlotGenerationValidationTest.java', path:T+'SlotGenerationValidationTest.java', note:'Hour validation & past date rules'},
+      {name:'application-test.properties', path:'src/test/resources/application-test.properties', note:'H2 datasource for tests'}
+    ] },
+
+  { id:'docs', kind:'support', x:1240, y:1010, w:276, h:84, title:'Docs, SQL & Config',
+    sub:['README · TurfDesk-Documentation','File-Reference · Postman · messages'],
+    desc:'Project documentation, the Postman collection, the optional sample-data SQL script and message bundles.',
+    files:[
+      {name:'README.md', path:'README.md', note:'Features, setup, endpoints, roles'},
+      {name:'TurfDesk-Documentation.md', path:'docs/TurfDesk-Documentation.md', note:'Full architecture & API docs'},
+      {name:'TurfDesk-File-Reference.md', path:'docs/TurfDesk-File-Reference.md', note:'Every file explained'},
+      {name:'TurfDesk.postman_collection.json', path:'docs/TurfDesk.postman_collection.json', note:'API test collection'},
+      {name:'turf_desk_sample_data.sql', path:'sql/turf_desk_sample_data.sql', note:'25 owners + sample venues'},
+      {name:'messages.properties', path:RES+'messages.properties', note:'Validation message bundle'}
+    ] }
+];
+/* =====================================================================
+   STATIC ARCHITECTURE EDGES (ambient network, lights up on hover)
+   ===================================================================== */
+const STATIC_EDGES = [
+  ['pom','app'],['app','props'],['props','schema'],['schema','seeder'],
+  ['client','home'],['client','authweb'],['client','bookingweb'],['client','ownerweb'],['client','adminweb'],['client','notifweb'],
+  ['client','jwtfilter'],
+  ['security','jwtfilter'],['security','resthandlers'],
+  ['jwtfilter','authapi'],['jwtfilter','venueapi'],['jwtfilter','bookingapi'],
+  ['home','jsp'],['authweb','jsp'],['bookingweb','jsp'],['ownerweb','jsp'],['adminweb','jsp'],['notifweb','jsp'],['jsp','client'],
+  ['scheduler','bookingrepo'],['scheduler','notifrepo'],
+  ['home','venueservice'],['home','timeslotservice'],
+  ['authweb','userservice'],
+  ['bookingweb','bookingservice'],['bookingweb','userservice'],
+  ['ownerweb','venueservice'],['ownerweb','timeslotservice'],['ownerweb','bookingservice'],
+  ['adminweb','venueservice'],['adminweb','timeslotservice'],['adminweb','bookingservice'],
+  ['notifweb','notificationservice'],
+  ['globalattrs','notificationservice'],['globalattrs','userservice'],
+  ['authapi','userservice'],['authapi','jwt'],
+  ['venueapi','venueservice'],['venueapi','timeslotservice'],['venueapi','userservice'],
+  ['bookingapi','bookingservice'],['bookingapi','userservice'],
+  ['userservice','userrepo'],
+  ['venueservice','venuerepo'],['venueservice','bookingrepo'],
+  ['timeslotservice','slotrepo'],['timeslotservice','bookingrepo'],['timeslotservice','venueservice'],
+  ['bookingservice','bookingrepo'],['bookingservice','slotrepo'],['bookingservice','notificationservice'],
+  ['notificationservice','notifrepo'],
+  ['userdetails','userrepo'],
+  ['userrepo','db'],['venuerepo','db'],['slotrepo','db'],['bookingrepo','db'],['notifrepo','db']
+];
+
+/* =====================================================================
+   SCENARIOS — ordered animated steps
+   ===================================================================== */
+const SCENARIOS = [
+  {
+    id:'startup', icon:'🚀', name:'Startup', color:'#a78bfa',
+    summary:'From mvnw to a running server on :8080',
+    steps:[
+      { title:'Maven builds the WAR', call:'mvnw package', tag:'BUILD', nodes:['pom'], path:[], focus:'pom',
+        text:`pom.xml declares Spring Boot 3.3.5, Java 17, war packaging and every dependency: Web MVC, Data JPA, Security, Validation, JJWT 0.12.5, Jasper + JSTL and the MySQL driver. Build output: <code>target/turf-desk-reservation-1.0.0.war</code>.` },
+      { title:'Spring Boot starts', call:'mvnw spring-boot:run', tag:'ENTRY', nodes:['app'], path:[['pom','app']], focus:'app',
+        text:`<code>TurfDeskApplication.main()</code> calls <code>SpringApplication.run()</code>, scanning <code>com.reservation</code> and creating every bean. It also extends <code>SpringBootServletInitializer</code> so the WAR can be deployed to an external Tomcat.` },
+      { title:'Configuration loads', call:'application.properties', tag:'CONFIG', nodes:['props'], path:[['app','props']], focus:'props',
+        text:`Port 8080, MySQL datasource <code>jdbc:mysql://localhost:3306/turf_desk_db</code> (overridable via DB_URL / DB_USERNAME / DB_PASSWORD), <code>ddl-auto=validate</code>, <code>open-in-view=false</code>, JSP prefix/suffix, and the JWT secret + 24 h expiry.` },
+      { title:'Schema is created', call:'schema.sql', tag:'DB', nodes:['schema','db'], path:[['props','schema']], focus:'schema',
+        text:`<code>spring.sql.init.mode=always</code> runs <code>schema.sql</code> on every boot: creates <code>users</code>, <code>venues</code>, <code>time_slots</code>, <code>bookings</code> and <code>notifications</code> if missing. Hibernate (<code>ddl-auto=validate</code>) then verifies the entity mappings against those tables. <code>bookings</code> gets the generated <code>active_lock</code> column + <code>UNIQUE(slot_id, active_lock)</code>.` },
+      { title:'Demo data is seeded', call:'CommandLineRunner', tag:'SEED', nodes:['seeder'], path:[['schema','seeder']], focus:'seeder',
+        text:`<code>DataSeeder</code> (active outside the <code>test</code> profile) idempotently ensures <code>admin@example.com</code>, <code>owner@example.com</code> and <code>user@example.com</code> (password <code>password123</code>), the GreenField 5-a-Side Turf venue, hourly slots for today + tomorrow and one demo booking.` },
+      { title:'Security chains & filters are wired', call:'SecurityConfig', tag:'SECURITY', nodes:['security','jwtfilter','resthandlers'], path:[['security','jwtfilter']], focus:'security',
+        text:`Two <code>SecurityFilterChain</code> beans: <code>@Order(1)</code> matches <code>/api/**</code> — stateless, CSRF off, JWT only, JSON 401/403 handlers. <code>@Order(2)</code> protects the JSP site with form login at <code>/login</code>, CSRF tokens and role-based redirects. <code>JwtAuthenticationFilter</code> runs before <code>UsernamePasswordAuthenticationFilter</code> in both.` },
+      { title:'Scheduler starts in the background', call:'@Scheduled', tag:'BACKGROUND', nodes:['scheduler'], path:[], focus:'scheduler',
+        text:`<code>NotificationScheduler</code> (<code>@EnableScheduling</code>) starts a <code>fixedRate = 60_000 ms</code> loop that finds CONFIRMED bookings starting in ~30 minutes and creates one reminder notification for each — completely outside any HTTP request.` },
+      { title:'Server is ready', call:'http://localhost:8080', tag:'READY', nodes:['client','security'], path:[], focus:'client',
+        text:`Tomcat listens on port <b>8080</b>. Visitors use <code>/</code> (public site), <code>/login</code> · <code>/register</code>, <code>/owner/**</code> · <code>/admin/**</code> (management pages) and <code>/api/v1/**</code> (JWT REST API). Press <b>Next</b> to follow a real request from browser to database and back.` }
+    ]
+  },
+  {
+    id:'browse', icon:'🌐', name:'Browse venues', color:'#38bdf8',
+    summary:'Public flow: / → venue cards → venue detail with slot availability',
+    steps:[
+      { title:'Open the home page', call:'GET /', tag:'PUBLIC', nodes:['client','home'], path:[['client','home']], focus:'home',
+        text:`No login required: the web chain permits <code>/</code>, <code>/login</code>, <code>/register</code>, <code>/venues/**</code>, <code>/css/**</code>, <code>/js/**</code>. <code>HomeController.home(type, city)</code> handles the request and asks <code>VenueService</code> for the venue list.` },
+      { title:'Search active venues', call:'VenueService.searchVenues', tag:'PUBLIC', nodes:['venueservice','venuerepo','db'], path:[['home','venueservice'],['venueservice','venuerepo'],['venuerepo','db']], focus:'venueservice',
+        text:`<code>VenueService</code> trims the optional city filter and calls <code>VenueRepository.searchActiveVenues(type, city)</code> — a JPQL query returning only venues where <code>is_active = true</code>, optionally filtered by type (<code>TURF</code>) and city.` },
+      { title:'Render index.jsp', call:'Model → JSP', tag:'VIEW', nodes:['venuerepo','venueservice','home','jsp'], path:[['db','venuerepo'],['venuerepo','venueservice'],['venueservice','home'],['home','jsp']], focus:'jsp',
+        text:`Rows are mapped to <code>VenueResponse</code> records and put into the Model (<code>venues</code>, <code>venueTypes</code>, <code>selectedType</code>, <code>selectedCity</code>). Jasper renders <code>index.jsp</code>; the browser receives HTML venue cards with search filters.` },
+      { title:'Open a venue detail page', call:'GET /venues/{id}?date=', tag:'PUBLIC', nodes:['client','home','venueservice','venuerepo','db','timeslotservice','slotrepo'], path:[['client','home'],['home','venueservice'],['venueservice','venuerepo'],['venuerepo','db']], focus:'timeslotservice',
+        text:`<code>HomeController.venueDetail()</code> loads the venue (<code>VenueService.getVenue</code>) and the hourly slots for the chosen date (<code>TimeSlotService.getSlotsForDate</code>, default today) ordered by start time.` },
+      { title:'Compute slot availability', call:'findConfirmedSlotIds', tag:'PUBLIC', nodes:['home','timeslotservice','slotrepo','bookingrepo','db'], path:[['home','timeslotservice'],['timeslotservice','slotrepo'],['slotrepo','bookingrepo'],['bookingrepo','db']], focus:'bookingrepo',
+        text:`<code>TimeSlotService</code> fetches the slots via <code>TimeSlotRepository</code> and asks <code>BookingRepository.findConfirmedSlotIds(venueId, date)</code> which slots already have a CONFIRMED booking. Each slot is returned as <code>TimeSlotResponse.from(slot, available)</code>.` },
+      { title:'venue-detail.jsp renders the slots', call:'HTML response', tag:'VIEW', nodes:['timeslotservice','home','jsp','client'], path:[['timeslotservice','home'],['home','jsp'],['jsp','client']], focus:'jsp',
+        text:`Each hour shows its price and state: free slots show a <b>Book</b> button (<code>POST /bookings/book</code>), booked slots are disabled. The same data is available as JSON from <code>GET /api/v1/venues/{id}/slots?date=YYYY-MM-DD</code>.` }
+    ]
+  },
+  {
+    id:'auth', icon:'🔐', name:'Register & login', color:'#f472b6',
+    summary:'Web registration + session form login, then the stateless JWT API flow',
+    steps:[
+      { title:'Open the register form', call:'GET /register', tag:'PUBLIC', nodes:['client','authweb','jsp'], path:[['client','authweb'],['authweb','jsp']], focus:'authweb',
+        text:`<code>AuthController.registerPage()</code> puts an empty <code>RegisterRequest</code> into the model and returns <code>register.jsp</code> — name, email, password and role (<code>USER</code> or <code>OWNER</code> only).` },
+      { title:'Submit registration', call:'POST /register', tag:'PUBLIC', nodes:['authweb','userservice','userrepo','db'], path:[['authweb','userservice'],['userservice','userrepo'],['userrepo','db']], focus:'userservice',
+        text:`<code>AuthController.registerSubmit()</code> validates the form with <code>@Valid</code>. <code>UserService.register()</code> rejects a duplicate email (<code>BusinessRuleException</code>), assigns OWNER only when requested (never ADMIN), BCrypt-hashes the password and saves the user.` },
+      { title:'Redirect to login', call:'302 /login', tag:'WEB', nodes:['authweb','jsp','client'], path:[['authweb','jsp']], focus:'authweb',
+        text:`On success the browser is redirected to <code>/login</code> with a flash message; on failure <code>register.jsp</code> is re-rendered with the error. The web flow does not log the user in automatically after registration.` },
+      { title:'Form login creates a session', call:'POST /login', tag:'SECURITY', nodes:['client','security','userdetails','userrepo','db'], path:[['client','security'],['security','userdetails'],['userdetails','userrepo'],['userrepo','db']], focus:'security',
+        text:`The web chain handles <code>POST /login</code> (<code>usernameParameter=email</code>): DaoAuthenticationProvider calls <code>CustomUserDetailsService.loadUserByUsername()</code> → <code>UserRepository.findByEmailIgnoreCase</code>, exposes <code>ROLE_&lt;role&gt;</code>, and BCrypt verifies the password. A session is created.` },
+      { title:'Role-based landing page', call:'AuthenticationSuccessHandler', tag:'WEB', nodes:['security','ownerweb','adminweb','home','jsp'], path:[], focus:'security',
+        text:`<code>roleBasedSuccessHandler()</code> sends <b>ADMIN → /admin/venues</b>, <b>OWNER → /owner/dashboard</b>, everyone else <b>→ /</b>. Logout is <code>POST /logout</code>. Every POST form carries a CSRF token; the session cookie identifies the user.` },
+      { title:'API login returns a JWT', call:'POST /api/v1/auth/login', tag:'API', nodes:['client','jwtfilter','authapi','jwt','userservice','userrepo','db'], path:[['client','jwtfilter'],['jwtfilter','authapi'],['authapi','jwt']], focus:'authapi',
+        text:`<code>AuthRestController.login()</code> authenticates <code>(email, password)</code> via <code>AuthenticationManager</code>, loads the <code>User</code> with <code>UserService.getByEmail()</code> and signs an HS256 token in <code>JwtService.generateToken()</code> (subject=email, claims uid/name/role, 24 h). Response: <code>AuthResponse{token, type:"Bearer", expiresIn, user}</code>. <code>POST /api/v1/auth/register</code> creates the account and returns a token immediately (201).` },
+      { title:'Call the API with the Bearer token', call:'GET /api/v1/auth/me', tag:'API', nodes:['client','jwtfilter','jwt','userdetails','authapi'], path:[['client','jwtfilter'],['jwtfilter','jwt'],['jwtfilter','authapi']], focus:'jwtfilter',
+        text:`<code>JwtAuthenticationFilter</code> reads <code>Authorization: Bearer &lt;token&gt;</code>; <code>JwtService</code> checks signature + expiry; <code>CustomUserDetailsService</code> loads the user and the filter populates the <code>SecurityContext</code> — no session. <code>AuthRestController.me()</code> returns the current profile. Logout is client-side: discard the token.` }
+    ]
+  },
+  {
+    id:'owner', icon:'🏟️', name:'Owner: venue + slots', color:'#34d399',
+    summary:'Create a venue, generate hourly slots, manage via web pages or REST',
+    steps:[
+      { title:'Owner dashboard', call:'GET /owner/dashboard', tag:'OWNER', nodes:['client','ownerweb','venueservice','venuerepo','db'], path:[['client','ownerweb'],['ownerweb','venueservice'],['venueservice','venuerepo'],['venuerepo','db']], focus:'ownerweb',
+        text:`After login as OWNER (or ADMIN) the user lands here. <code>OwnerWebController.dashboard()</code> resolves the current user, loads their venues (<code>VenueService.getOwnerVenues</code>) and reservations (<code>BookingService.getOwnerBookings</code>), and renders <code>owner-dashboard.jsp</code>.` },
+      { title:'Create a venue', call:'POST /owner/venues', tag:'OWNER', nodes:['client','ownerweb','venueservice','venuerepo','db'], path:[['client','ownerweb'],['ownerweb','venueservice'],['venueservice','venuerepo'],['venuerepo','db']], focus:'venueservice',
+        text:`<code>VenueForm</code> (name, type=TURF, address, city, hourlyRate, description) is validated with <code>@Valid</code>. <code>VenueService.createVenue()</code> asserts the actor is OWNER/ADMIN, sets the owner and <code>active=true</code>, then saves via <code>VenueRepository</code>. Updates and deletes call <code>assertCanManage()</code>; a venue with bookings cannot be deleted (deactivate instead).` },
+      { title:'Generate hourly slots', call:'POST /owner/venues/{id}/slots', tag:'OWNER', nodes:['ownerweb','timeslotservice','slotrepo','db'], path:[['ownerweb','timeslotservice'],['timeslotservice','slotrepo'],['slotrepo','db']], focus:'timeslotservice',
+        text:`<code>GenerateSlotsRequest</code> carries <code>slotDate</code>, <code>startHour</code>, <code>endHour</code>. <code>TimeSlotService.generateHourlySlots()</code> checks ownership, rejects past dates and invalid hours (0–23 / 1–24, end &gt; start), then creates one <code>TimeSlot</code> per hour priced at the venue's <code>hourlyRate</code> — skipping hours that already exist (<code>UNIQUE(venue_id, slot_date, start_time)</code>).` },
+      { title:'Admin CRUD pages', call:'/admin/**', tag:'ADMIN', nodes:['adminweb','venueservice','timeslotservice','bookingservice'], path:[['adminweb','venueservice'],['adminweb','timeslotservice'],['adminweb','bookingservice']], focus:'adminweb',
+        text:`<code>AdminWebController</code> adds full management: <code>/admin/venues</code> (list, create, edit, delete, toggle active), <code>/admin/slots</code> (list, create, edit, delete, bulk generate) and <code>/admin/bookings</code> (all bookings, cancel). All <code>/admin/**</code> URLs require <code>ROLE_ADMIN</code> in <code>SecurityConfig</code>.` },
+      { title:'Same operations over REST', call:'POST /api/v1/venues', tag:'API', nodes:['client','jwtfilter','venueapi','venueservice','timeslotservice'], path:[['client','jwtfilter'],['jwtfilter','venueapi'],['venueapi','venueservice'],['venueapi','timeslotservice']], focus:'venueapi',
+        text:`API clients use the JWT chain: <code>/api/v1/venues</code> (GET is public; POST/PUT/DELETE need OWNER or ADMIN) and <code>POST /api/v1/venues/{id}/slots/generate</code>. <code>VenueRestController</code> resolves the current user from the token and delegates to the same services.` },
+      { title:'Slots become visible', call:'GET /venues/{id}', tag:'PUBLIC', nodes:['slotrepo','db','home','client'], path:[['slotrepo','db']], focus:'slotrepo',
+        text:`Generated slots are immediately listed on the public venue page and in <code>GET /api/v1/venues/{id}/slots?date=YYYY-MM-DD</code> — ready to be booked.` }
+    ]
+  },
+  {
+    id:'book', icon:'🎯', name:'Book a slot', color:'#fbbf24',
+    summary:'Core flow: lock → validate → save → notify → respond (web + REST)',
+    steps:[
+      { title:'User clicks Book', call:'POST /bookings/book', tag:'USER', nodes:['client','bookingweb','userservice','userrepo','db'], path:[['client','bookingweb'],['bookingweb','userservice'],['userservice','userrepo'],['userrepo','db']], focus:'bookingweb',
+        text:`The form posts <code>slotId</code>, <code>venueId</code> and <code>date</code> with the session cookie + CSRF token. <code>BookingWebController.bookSlot()</code> resolves the logged-in <code>User</code> via <code>UserService.getByEmail()</code> and calls <code>BookingService.bookSlot(slotId, user)</code>.` },
+      { title:'Lock the slot row', call:'@Transactional + PESSIMISTIC_WRITE', tag:'USER', nodes:['bookingweb','bookingservice','slotrepo','db'], path:[['bookingweb','bookingservice'],['bookingservice','slotrepo'],['slotrepo','db']], focus:'bookingservice',
+        text:`<code>BookingService.bookSlot()</code> opens a transaction and calls <code>TimeSlotRepository.findByIdWithLock(slotId)</code> — <code>SELECT … FOR UPDATE</code> (<code>PESSIMISTIC_WRITE</code>) with the venue fetched. The row stays locked until commit, serializing concurrent attempts on the same slot. A missing slot throws <code>ResourceNotFoundException</code> (404).` },
+      { title:'Business checks', call:'three guards', tag:'USER', nodes:['bookingservice','bookingrepo','db'], path:[['bookingservice','bookingrepo'],['bookingrepo','db']], focus:'bookingservice',
+        text:`In order: the venue must be active (<code>BusinessRuleException</code> → 400), the slot date + start time must be in the future (400), and no CONFIRMED booking may already exist — <code>BookingRepository.existsBySlotIdAndStatus(slotId, CONFIRMED)</code> throws <code>SlotAlreadyBookedException</code> (409).` },
+      { title:'Persist the booking', call:'saveAndFlush', tag:'USER', nodes:['bookingservice','bookingrepo','db'], path:[['bookingservice','bookingrepo'],['bookingrepo','db']], focus:'bookingrepo',
+        text:`<code>new Booking(user, slot)</code> gets <code>status = CONFIRMED</code> and is saved + flushed. The database unique index <code>uq_active_slot_booking(slot_id, active_lock)</code> is the final safety net: a concurrent duplicate raises <code>DataIntegrityViolationException</code>, which the service converts into <code>SlotAlreadyBookedException</code> (409). <code>active_lock = IF(status='CONFIRMED', 1, NULL)</code>.` },
+      { title:'Notify the user', call:'NotificationService.create', tag:'USER', nodes:['bookingservice','notificationservice','notifrepo','db'], path:[['bookingservice','notificationservice'],['notificationservice','notifrepo'],['notifrepo','db']], focus:'notificationservice',
+        text:`In the same transaction <code>NotificationService.create()</code> stores “Booking confirmed: &lt;venue&gt; on &lt;date&gt; from &lt;start&gt; to &lt;end&gt;.” linked to the booking id. It immediately raises the unread badge in the navbar (<code>GlobalModelAttributes</code>).` },
+      { title:'Response: redirect to My Bookings', call:'302 /bookings/my', tag:'WEB', nodes:['db','bookingrepo','bookingservice','bookingweb','jsp','client'], path:[['db','bookingrepo'],['bookingrepo','bookingservice'],['bookingservice','bookingweb'],['bookingweb','jsp'],['jsp','client']], focus:'bookingweb',
+        text:`Success sets the flash message “Slot booked successfully!” and redirects to <code>/bookings/my</code>, which loads <code>BookingService.getUserBookings(userId)</code> → <code>BookingRepository.findByUserIdWithDetails</code> (JOIN FETCH slot + venue) and renders <code>my-bookings.jsp</code>. Errors flash back to the venue page with the reason.` },
+      { title:'REST booking (same service)', call:'POST /api/v1/bookings', tag:'API', nodes:['client','jwtfilter','bookingapi','bookingservice','slotrepo','db'], path:[['client','jwtfilter'],['jwtfilter','bookingapi'],['bookingapi','bookingservice'],['bookingservice','slotrepo'],['slotrepo','db']], focus:'bookingapi',
+        text:`With <code>Authorization: Bearer &lt;jwt&gt;</code>, <code>BookingRestController.createBooking()</code> resolves the user from the token and calls the exact same <code>BookingService.bookSlot()</code>. Response: <b>201 Created</b> with a <code>BookingResponse</code>.` },
+      { title:'The rest of the booking API', call:'/api/v1/bookings/**', tag:'API', nodes:['bookingapi','bookingservice','bookingrepo','exceptionhandler'], path:[['bookingapi','bookingservice'],['bookingservice','bookingrepo']], focus:'bookingapi',
+        text:`<code>GET /api/v1/bookings/my</code> lists your bookings, <code>GET /{id}</code> shows one (only the booker, the venue owner or an ADMIN may view it), <code>PATCH /{id}/cancel</code> cancels it, and <code>DELETE /{id}</code> is restricted to <code>ROLE_ADMIN</code> by <code>SecurityConfig</code>. Errors come back as JSON through <code>GlobalExceptionHandler</code>.` }
+    ]
+  },
+  {
+    id:'manage', icon:'🛠️', name:'Cancel, notify, remind', color:'#fb923c',
+    summary:'Manage bookings, in-app notifications and the 30-minute reminder job',
+    steps:[
+      { title:'List my bookings', call:'GET /bookings/my', tag:'USER', nodes:['client','bookingweb','bookingservice','bookingrepo','db','jsp'], path:[['client','bookingweb'],['bookingweb','bookingservice'],['bookingservice','bookingrepo'],['bookingrepo','db']], focus:'bookingweb',
+        text:`<code>BookingWebController.myBookings()</code> loads every booking of the logged-in user with <code>BookingRepository.findByUserIdWithDetails</code> (JOIN FETCH slot → venue, newest first) and renders <code>my-bookings.jsp</code> with status and Cancel buttons.` },
+      { title:'Cancel a booking', call:'PATCH /api/v1/bookings/{id}/cancel', tag:'USER', nodes:['client','bookingweb','bookingservice','bookingrepo','db'], path:[['bookingservice','bookingrepo'],['bookingrepo','db']], focus:'bookingservice',
+        text:`<code>BookingService.cancelBooking()</code> loads the booking with details, checks authorization (<code>canView</code>: booker, venue owner or ADMIN), rejects already-cancelled or past bookings (<code>BusinessRuleException</code>), then sets <code>status = CANCELLED</code> and <code>cancelledAt = now</code>. Because <code>active_lock</code> becomes NULL, the slot can be booked again — history is kept.` },
+      { title:'Owner & admin booking views', call:'getOwnerBookings · getAllBookings', tag:'OWNER', nodes:['ownerweb','adminweb','bookingservice','bookingrepo','db'], path:[['ownerweb','bookingservice'],['bookingservice','bookingrepo'],['bookingrepo','db'],['adminweb','bookingservice']], focus:'adminweb',
+        text:`<code>OwnerWebController.dashboard()</code> shows reservations for the owner's venues via <code>BookingRepository.findByOwnerIdWithDetails</code>. <code>AdminWebController</code> <code>/admin/bookings</code> uses <code>BookingService.getAllBookings()</code> (<code>findAllWithDetails</code>) and can cancel any booking.` },
+      { title:'Unread badge on every page', call:'@ControllerAdvice', tag:'WEB', nodes:['globalattrs','notificationservice','notifrepo','db','jsp'], path:[['globalattrs','notificationservice'],['notificationservice','notifrepo'],['notifrepo','db']], focus:'globalattrs',
+        text:`Before every JSP view, <code>GlobalModelAttributes</code> adds <code>unreadNotificationCount</code> to the model: <code>NotificationService.getUnreadCount(user)</code> → <code>NotificationRepository.countByUserAndReadFalse(user)</code>. The header shows the red badge.` },
+      { title:'Notifications page', call:'GET /notifications', tag:'USER', nodes:['client','notifweb','notificationservice','notifrepo','db','jsp'], path:[['client','notifweb'],['notifweb','notificationservice'],['notificationservice','notifrepo'],['notifrepo','db']], focus:'notifweb',
+        text:`<code>NotificationWebController</code> lists notifications newest-first (<code>getUserNotifications</code>); <code>POST /notifications/{id}/read</code> and <code>/notifications/read-all</code> mark them read via <code>NotificationService.markAsRead()</code> / <code>markAllAsRead()</code>.` },
+      { title:'Reminder ~30 minutes before the slot', call:'@Scheduled every 60 s', tag:'SYSTEM', nodes:['scheduler','bookingrepo','notifrepo','db'], path:[['scheduler','bookingrepo'],['bookingrepo','db'],['scheduler','notifrepo'],['notifrepo','db']], focus:'scheduler',
+        text:`<code>NotificationScheduler</code> runs every minute: <code>BookingRepository.findConfirmedBookingsInTimeWindow(now+29m … now+31m)</code> finds confirmed bookings about to start, <code>NotificationRepository.findRelatedBookingIds()</code> skips ones already reminded, and a new <code>Notification</code> is saved: “Reminder: … starts at HH:MM. Please arrive 15 minutes early (by HH:MM) for check-in.”` }
+    ]
+  },
+  {
+    id:'errors', icon:'⚠️', name:'Errors & validation', color:'#f87171',
+    summary:'Bean Validation, business rules, 404/403, security 401/403 and the JSON error shape',
+    steps:[
+      { title:'Bean Validation on input', call:'@Valid', tag:'400', nodes:['dtos','authapi','venueapi','bookingapi','ownerweb','adminweb','exceptionhandler'], path:[['bookingapi','exceptionhandler']], focus:'exceptionhandler',
+        text:`Request DTOs and JSP forms use Jakarta Bean Validation (<code>@NotBlank</code>, <code>@Email</code>, <code>@Size</code>, <code>@Positive</code>, <code>@NotNull</code>, <code>@Min</code>/<code>@Max</code>…). On API payloads <code>MethodArgumentNotValidException</code> is handled by <code>GlobalExceptionHandler.handleValidation()</code> → <b>400</b> with a <code>fieldErrors</code> map; web controllers re-render the JSP with <code>BindingResult</code> errors instead.` },
+      { title:'Business rule violations', call:'BusinessRuleException', tag:'400', nodes:['exceptions','timeslotservice','bookingservice','userservice','venueservice','exceptionhandler'], path:[['bookingservice','exceptionhandler']], focus:'exceptionhandler',
+        text:`Examples: booking an inactive venue or a past slot, cancelling a past or already-cancelled booking, generating slots on a past date or with <code>endHour ≤ startHour</code>, deleting a venue with bookings or a slot with history, duplicate email. API → <b>400 Bad Request</b> JSON; web → flash error message.` },
+      { title:'Double-booking conflict', call:'SlotAlreadyBookedException', tag:'409', nodes:['bookingservice','bookingrepo','db','exceptionhandler'], path:[['bookingrepo','bookingservice'],['bookingservice','exceptionhandler']], focus:'exceptionhandler',
+        text:`Two layers stop double-booking: the service check <code>existsBySlotIdAndStatus</code> → <code>SlotAlreadyBookedException</code>, and the DB constraint <code>uq_active_slot_booking</code> → <code>DataIntegrityViolationException</code>. Both become <b>409 Conflict</b> through <code>handleConflict()</code>.` },
+      { title:'Not found / forbidden', call:'404 · 403', tag:'ERRORS', nodes:['exceptions','bookingservice','venueservice','timeslotservice','exceptionhandler'], path:[['venueservice','exceptionhandler']], focus:'exceptionhandler',
+        text:`<code>ResourceNotFoundException</code> → <b>404</b> (missing venue, slot, booking, user). <code>UnauthorizedActionException</code> → <b>403</b> (not the venue owner, cannot view/cancel someone else's booking, non-admin delete). Spring Security's <code>AccessDeniedException</code> is also mapped to 403 and <code>AuthenticationException</code> to 401.` },
+      { title:'401 / 403 at the security layer', call:'RestAuthenticationEntryPoint', tag:'SECURITY', nodes:['client','security','jwtfilter','resthandlers'], path:[['client','jwtfilter'],['jwtfilter','resthandlers']], focus:'resthandlers',
+        text:`Unauthenticated <code>/api/**</code> requests (missing, invalid or expired JWT) reach <code>RestAuthenticationEntryPoint</code> → <b>401</b> JSON. Authenticated users lacking the role (e.g. USER calling <code>POST /api/v1/venues</code>) hit <code>RestAccessDeniedHandler</code> → <b>403</b> JSON. Malformed JSON, bad enum or date values → <b>400</b> via <code>handleBadRequest()</code>.` },
+      { title:'One consistent error shape', call:'ApiErrorResponse', tag:'JSON', nodes:['exceptionhandler','dtos','exceptions'], path:[['exceptionhandler','dtos']], focus:'exceptionhandler',
+        text:`<code>{ timestamp, status, error, message, fieldErrors? }</code> — produced by <code>@RestControllerAdvice(basePackages = "com.reservation.controller.api")</code>. Web controllers instead catch exceptions and pass user-friendly messages through <code>RedirectAttributes</code> flash attributes to the JSP pages.` }
+    ]
+  },
+  {
+    id:'data', icon:'🗄️', name:'Data model', color:'#22d3ee',
+    summary:'Tables, relationships and the generated-column double-booking guard',
+    steps:[
+      { title:'users & roles', call:'table users', tag:'DB', nodes:['db','entities','userrepo','userservice'], path:[], focus:'db',
+        text:`<b>users</b>: id, name, email (UNIQUE), password_hash (BCrypt), role CHECK IN ('USER','OWNER','ADMIN'), created_at. One user owns many venues (<code>venues.owner_id</code>) and makes many bookings (<code>bookings.user_id</code>).` },
+      { title:'venues → time_slots', call:'1 venue → N slots', tag:'DB', nodes:['db','entities','venuerepo','slotrepo','venueservice'], path:[['venuerepo','db'],['slotrepo','db']], focus:'db',
+        text:`<b>venues</b>: owner_id FK → users, name, type CHECK ('TURF'), address, city, hourly_rate, is_active, created_at. <b>time_slots</b>: venue_id FK → venues ON DELETE CASCADE, slot_date, start_time, end_time, price, <code>UNIQUE(venue_id, slot_date, start_time)</code> so an hour exists only once per venue.` },
+      { title:'bookings — the double-booking guard', call:'generated column + UNIQUE', tag:'DB', nodes:['db','entities','bookingrepo','bookingservice'], path:[['bookingrepo','db']], focus:'db',
+        text:`<b>bookings</b>: user_id FK, slot_id FK, status CHECK ('CONFIRMED','CANCELLED'), created_at, cancelled_at, plus <code>active_lock TINYINT AS (IF(status='CONFIRMED', 1, NULL)) STORED</code> with <code>UNIQUE(slot_id, active_lock)</code>. MySQL allows many NULLs but only one <code>(slot_id, 1)</code>: one active booking per slot, cancelled rows remain as history and the slot can be re-booked.` },
+      { title:'notifications', call:'in-app inbox', tag:'DB', nodes:['db','entities','notifrepo','notificationservice','scheduler'], path:[['notifrepo','db']], focus:'db',
+        text:`<b>notifications</b>: user_id FK → users, message (500), is_read default false, related_booking_id (links a confirmation/reminder to a booking), created_at. Read through <code>NotificationRepository</code> ordered by createdAt desc.` },
+      { title:'JPA mapping', call:'@Entity ↔ table', tag:'JPA', nodes:['entities','userrepo','venuerepo','slotrepo','bookingrepo','notifrepo','db','schema'], path:[], focus:'entities',
+        text:`Five <code>@Entity</code> classes (User, Venue, TimeSlot, Booking, Notification) map 1:1 to the tables, with enums Role, BookingStatus, VenueType stored as STRING. Five Spring Data JPA repositories expose derived queries and <code>@Query</code> JPQL (JOIN FETCH, pessimistic lock). Hibernate runs with <code>ddl-auto=validate</code> against <code>schema.sql</code>.` }
+    ]
+  }
+];
+/* =====================================================================
+   ENGINE — build SVG diagram, inspector, playback animation
+   ===================================================================== */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('diagram');
+const NODE_MAP = {};
+NODES.forEach(n => { NODE_MAP[n.id] = n; });
+
+const KIND_COLOR = {
+  boot:'#a78bfa', client:'#38bdf8', security:'#f472b6', web:'#60a5fa',
+  api:'#818cf8', service:'#34d399', repo:'#fbbf24', db:'#fb7185', support:'#94a3b8'
+};
+function nodeColor(n){ return KIND_COLOR[n.kind] || '#38bdf8'; }
+
+const LANES = [
+  { x:20,   w:186, label:'CLIENT', color:'#38bdf8' },
+  { x:220,  w:190, label:'SECURITY', color:'#f472b6' },
+  { x:424,  w:434, label:'CONTROLLERS · WEB + REST API', color:'#60a5fa' },
+  { x:872,  w:206, label:'SERVICES', color:'#34d399' },
+  { x:1092, w:208, label:'REPOSITORIES', color:'#fbbf24' },
+  { x:1314, w:226, label:'DATABASE', color:'#fb7185' }
+];
+
+const state = { scenario:0, step:0, playing:false, speed:1, selectedNode:null };
+let anim = null;
+let layerEdges, layerNodes, layerActive, layerPackets;
+const edgeIndex = {};
+const edges = [];
+
+/* ---------- tiny helpers ---------- */
+function svgEl(tag, attrs, parent){
+  const e = document.createElementNS(SVGNS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function esc(v){
+  return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function relUrl(path){
+  return '../' + path.split('/').map(encodeURIComponent).join('/');
+}
+function vscodeUrl(path){
+  return 'vscode://file/' + REPO_ROOT + '/' + path;
+}
+const measureCtx = document.createElement('canvas').getContext('2d');
+function fitFont(text, maxW, base, weight){
+  measureCtx.font = `${weight} ${base}px Inter, "Segoe UI", system-ui, sans-serif`;
+  const w = measureCtx.measureText(text).width || 1;
+  if (w <= maxW) return base;
+  return Math.max(base * 0.68, base * maxW / w);
+}
+
+/* ---------- edge geometry ---------- */
+function edgeD(aId, bId){
+  const A = NODE_MAP[aId], B = NODE_MAP[bId];
+  const acx = A.x + A.w/2, acy = A.y + A.h/2;
+  const bcx = B.x + B.w/2, bcy = B.y + B.h/2;
+  const overlapX = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x);
+  const overlapY = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
+  const minW = Math.min(A.w, B.w), minH = Math.min(A.h, B.h);
+
+  if (overlapX > minW * 0.45 && Math.abs(bcy - acy) > 4){
+    // vertical routing inside the same column
+    const down = bcy > acy;
+    const x1 = acx, y1 = down ? A.y + A.h : A.y;
+    const x2 = bcx, y2 = down ? B.y : B.y + B.h;
+    const my = (y1 + y2) / 2;
+    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${my.toFixed(1)}, ${x2.toFixed(1)} ${my.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }
+  if (overlapY > minH * 0.45 || Math.abs(bcx - acx) >= Math.abs(bcy - acy) * 0.75){
+    // horizontal routing between columns
+    const right = bcx > acx;
+    const x1 = right ? A.x + A.w : A.x;
+    const x2 = right ? B.x : B.x + B.w;
+    const off = Math.max(-18, Math.min(18, (bcy - acy) * 0.12));
+    const y1 = acy + off, y2 = bcy - off;
+    const dx = x2 - x1;
+    const c = Math.max(36, Math.abs(dx) * 0.48);
+    const cx1 = x1 + (right ? c : -c), cx2 = x2 - (right ? c : -c);
+    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${y1.toFixed(1)}, ${cx2.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }
+  // diagonal fallback
+  const right = bcx > acx;
+  const x1 = right ? A.x + A.w : A.x, y1 = acy;
+  const x2 = right ? B.x : B.x + B.w, y2 = bcy;
+  const c = Math.max(40, Math.abs(x2 - x1) * 0.45);
+  const cx1 = x1 + (right ? c : -c), cx2 = x2 - (right ? c : -c);
+  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${y1.toFixed(1)}, ${cx2.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+
+/* ---------- SVG construction ---------- */
+function buildDiagram(){
+  const defs = svgEl('defs', null, svg);
+  const f = svgEl('filter', { id:'glow', x:'-100%', y:'-100%', width:'300%', height:'300%' }, defs);
+  svgEl('feGaussianBlur', { stdDeviation:'4.5', result:'blur' }, f);
+  const merge = svgEl('feMerge', null, f);
+  svgEl('feMergeNode', { in:'blur' }, merge);
+  svgEl('feMergeNode', { in:'SourceGraphic' }, merge);
+
+  const layerBg = svgEl('g', { id:'bgLayer' }, svg);
+  layerEdges = svgEl('g', { id:'staticEdges' }, svg);
+  layerActive = svgEl('g', { id:'activeEdges' }, svg);
+  layerNodes = svgEl('g', { id:'nodesLayer' }, svg);
+  layerPackets = svgEl('g', { id:'packetLayer' }, svg);
+
+  /* --- boot strip --- */
+  svgEl('text', { class:'sec-label', x:22, y:44 }, layerBg).textContent = '① STARTUP — from Maven build to a running server';
+  svgEl('rect', { x:20, y:58, width:1520, height:122, rx:16, fill:'rgba(167,139,250,.045)', stroke:'rgba(167,139,250,.22)' }, layerBg);
+
+  /* --- main lanes --- */
+  LANES.forEach(l => {
+    svgEl('rect', { class:'lane-bg', x:l.x, y:206, width:l.w, height:760, rx:16 }, layerBg);
+    const t = svgEl('text', { class:'lane-label', x:l.x + 12, y:229 }, layerBg);
+    t.textContent = l.label;
+    svgEl('circle', { cx:l.x + l.w - 16, cy:225, r:3.4, fill:l.color, opacity:.85 }, layerBg);
+  });
+
+  /* --- support strip --- */
+  svgEl('text', { class:'sec-label', x:22, y:1000 }, layerBg).textContent = '③ SHARED FILES — entities, DTOs, exceptions, tests & docs (click any card)';
+  svgEl('rect', { x:20, y:982, width:1520, height:130, rx:16, fill:'rgba(148,163,184,.035)', stroke:'rgba(148,163,184,.18)' }, layerBg);
+
+  /* --- nodes --- */
+  NODES.forEach(n => {
+    if (n.id === 'db') renderDbNode(n);
+    else renderNode(n);
+  });
+
+  /* --- static edges --- */
+  STATIC_EDGES.forEach(([a, b]) => {
+    const el = svgEl('path', { class:'edge', d:edgeD(a, b) }, layerEdges);
+    const obj = { a, b, el };
+    edges.push(obj);
+    (edgeIndex[a] = edgeIndex[a] || []).push(obj);
+    (edgeIndex[b] = edgeIndex[b] || []).push(obj);
+  });
+}
+
+function renderNode(n){
+  const g = svgEl('g', { class:`node kind-${n.kind}`, 'data-id':n.id, transform:`translate(${n.x},${n.y})` }, layerNodes);
+  svgEl('rect', { class:'node-box', width:n.w, height:n.h, rx:11 }, g);
+  const pad = 14, innerW = n.w - pad * 2;
+  svgEl('text', { class:'node-badge', x:pad, y:18 }, g).textContent = n.badge || KIND_LABEL[n.kind] || '';
+  const tSize = fitFont(n.title, innerW, 13.6, 700);
+  const t = svgEl('text', { class:'node-title', x:pad, y:37, 'font-size':tSize.toFixed(2) }, g);
+  t.textContent = n.title;
+  (n.sub || []).forEach((line, i) => {
+    const sSize = fitFont(line, innerW, 10.4, 500);
+    const s = svgEl('text', { class:'node-sub', x:pad, y:55 + i * 13.4, 'font-size':sSize.toFixed(2) }, g);
+    s.textContent = line;
+  });
+  const title = svgEl('title', null, g);
+  title.textContent = n.title + (n.files && n.files.length ? ' — ' + n.files[0].path : '');
+  n.el = g;
+  attachNodeEvents(g, n.id);
+}
+
+function renderDbNode(n){
+  const g = svgEl('g', { class:'node kind-db', 'data-id':n.id, transform:`translate(${n.x},${n.y})` }, layerNodes);
+  svgEl('rect', { class:'node-box', width:n.w, height:n.h, rx:11 }, g);
+  const pad = 13, innerW = n.w - pad * 2;
+  svgEl('text', { class:'node-badge', x:pad, y:18 }, g).textContent = 'DATABASE · MYSQL 8';
+  const t = svgEl('text', { class:'node-title', x:pad, y:36, 'font-size':fitFont(n.title, innerW, 13.2, 700).toFixed(2) }, g);
+  t.textContent = n.title;
+
+  const tables = [
+    { name:'users', hot:false, lines:['id · name · email · role', 'password_hash · created_at'] },
+    { name:'venues', hot:false, lines:['id · owner_id FK · name · type', 'city · hourly_rate · is_active'] },
+    { name:'time_slots', hot:false, lines:['id · venue_id FK · slot_date', 'start_time · end_time · price', 'UNIQUE(venue_id, slot_date, start_time)'] },
+    { name:'bookings', hot:true, lines:['id · user_id FK · slot_id FK · status', 'active_lock = IF(CONFIRMED,1,NULL)', 'UNIQUE(slot_id, active_lock)'] },
+    { name:'notifications', hot:false, lines:['id · user_id FK · message', 'is_read · related_booking_id'] }
+  ];
+  const X = pad - 4, W = n.w - (pad - 4) * 2;
+  let y = 48;
+  tables.forEach(tb => {
+    const bh = 28 + tb.lines.length * 15;
+    svgEl('rect', {
+      x:X, y, width:W, height:bh, rx:8,
+      fill: tb.hot ? 'rgba(251,113,133,.10)' : 'rgba(148,163,184,.055)',
+      stroke: tb.hot ? 'rgba(251,113,133,.55)' : 'rgba(148,163,184,.18)', 'stroke-width':1
+    }, g);
+    const nm = svgEl('text', {
+      x:X + 8, y:y + 16.5, 'font-size':11.4, 'font-weight':800,
+      fill: tb.hot ? '#fda4af' : '#e2e8f0',
+      'font-family':'JetBrains Mono, Consolas, monospace'
+    }, g);
+    nm.textContent = tb.name;
+    tb.lines.forEach((ln, i) => {
+      const fs = fitFont(ln, W - 16, 8.9, 500);
+      const s = svgEl('text', {
+        x:X + 8, y:y + 30 + i * 14.5, 'font-size':fs.toFixed(2),
+        fill: tb.hot && i === 2 ? '#fda4af' : '#93a5c0',
+        'font-family':'JetBrains Mono, Consolas, monospace'
+      }, g);
+      s.textContent = ln;
+    });
+    y += bh + 8;
+  });
+  const foot = svgEl('text', { x:n.w / 2, y:440, 'text-anchor':'middle', 'font-size':8.8, fill:'#7c8ea9', 'font-family':'JetBrains Mono, Consolas, monospace' }, g);
+  foot.textContent = 'schema.sql · ddl-auto=validate';
+
+  const title = svgEl('title', null, g);
+  title.textContent = 'MySQL 8 · turf_desk_db — src/main/resources/schema.sql';
+  n.el = g;
+  attachNodeEvents(g, n.id);
+}
+
+function attachNodeEvents(g, id){
+  g.addEventListener('mouseenter', () => hoverNode(id));
+  g.addEventListener('mouseleave', () => hoverNode(null));
+  g.addEventListener('click', () => selectNode(id));
+}
+
+/* ---------- hover: highlight incident edges ---------- */
+function hoverNode(id){
+  edges.forEach(e => {
+    e.el.classList.remove('hot');
+    e.el.style.stroke = '';
+  });
+  NODES.forEach(n => n.el && n.el.classList.remove('neighbor'));
+  if (!id) return;
+  const col = nodeColor(NODE_MAP[id]);
+  (edgeIndex[id] || []).forEach(e => {
+    e.el.classList.add('hot');
+    e.el.style.stroke = col;
+    const other = e.a === id ? e.b : e.a;
+    if (NODE_MAP[other] && NODE_MAP[other].el) NODE_MAP[other].el.classList.add('neighbor');
+  });
+}
+
+/* ---------- inspector (file card) ---------- */
+function syntax(code){
+  const s = esc(code);
+  const re = /(\/\/[^\n]*|#[^\n]*|--[^\n]*)|(&quot;[^&\n]*&quot;)|(@[A-Za-z_]\w*)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(s))){
+    out += s.slice(last, m.index);
+    if (m[1]) out += `<span class="c">${m[1]}</span>`;
+    else if (m[2]) out += `<span class="s">${m[2]}</span>`;
+    else if (m[3]) out += `<span class="a">${m[3]}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + s.slice(last);
+}
+
+function renderFileCard(node){
+  if (!node) return;
+  const card = document.getElementById('fileCard');
+  const col = nodeColor(node);
+  let html = `<div class="kind-chip" style="--c:${col}">${esc(KIND_LABEL[node.kind] || node.kind)}</div>`;
+  html += `<h3>${esc(node.title)}</h3>`;
+  html += `<p class="file-desc">${node.desc}</p>`;
+  if (node.points && node.points.length){
+    html += `<ul class="points" style="--c:${col}">` + node.points.map(p => `<li>${p}</li>`).join('') + `</ul>`;
+  }
+  html += `<div class="file-list">`;
+  (node.files || []).forEach(f => {
+    html += `<div class="file-row">
+      <div style="min-width:0">
+        <div class="fname">${esc(f.name)}</div>
+        ${f.note ? `<div class="fnote">${esc(f.note)}</div>` : ''}
+        <div class="fpath">${esc(f.path)}</div>
+      </div>
+      <div class="fbtns">
+        <a class="btn" href="${esc(vscodeUrl(f.path))}" title="Open in VS Code">VS Code</a>
+        <a class="btn ghost" href="${esc(relUrl(f.path))}" target="_blank" rel="noopener" title="Open file in a browser tab">Open ↗</a>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  if (node.code){
+    html += `<pre class="code"><code>${syntax(node.code)}</code></pre>`;
+  }
+  card.innerHTML = html;
+}
+
+function selectNode(id){
+  if (!NODE_MAP[id]) return;
+  state.selectedNode = id;
+  NODES.forEach(n => n.el && n.el.classList.toggle('selected', n.id === id));
+  renderFileCard(NODE_MAP[id]);
+}
+
+/* ---------- tabs / legend / dots ---------- */
+function buildTabs(){
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  SCENARIOS.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'tab';
+    b.style.setProperty('--tc', sc.color);
+    b.title = sc.summary;
+    b.innerHTML = `<span class="tdot"></span><span class="tnum">${i + 1}</span>${esc(sc.icon + ' ' + sc.name)}`;
+    b.addEventListener('click', () => { pause(); setScenario(i, 0); });
+    sc._tab = b;
+    tabs.appendChild(b);
+  });
+}
+
+function buildLegend(){
+  const items = [
+    ['#a78bfa','Boot / config files'], ['#38bdf8','Client & JSP views'], ['#f472b6','Security & scheduler'],
+    ['#60a5fa','Web controllers (JSP)'], ['#818cf8','REST API controllers'], ['#34d399','Services (business logic)'],
+    ['#fbbf24','Spring Data repositories'], ['#fb7185','MySQL database'], ['#94a3b8','Shared / supporting files']
+  ];
+  document.getElementById('legend').innerHTML = items.map(([c, t]) =>
+    `<div class="lg"><i style="background:${c};color:${c}"></i>${t}</div>`).join('');
+}
+
+function buildDots(){
+  const sc = SCENARIOS[state.scenario];
+  const dots = document.getElementById('stepDots');
+  dots.innerHTML = '';
+  sc.steps.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'dot';
+    b.textContent = i + 1;
+    b.title = st.title;
+    b.addEventListener('click', () => { pause(); goToStep(i); });
+    dots.appendChild(b);
+  });
+}
+
+/* ---------- scenario / step control ---------- */
+function setScenario(i, stepIdx){
+  state.scenario = Math.max(0, Math.min(SCENARIOS.length - 1, i));
+  state.step = stepIdx || 0;
+  const sc = SCENARIOS[state.scenario];
+  document.documentElement.style.setProperty('--sc', sc.color);
+  SCENARIOS.forEach((s, idx) => s._tab && s._tab.classList.toggle('on', idx === state.scenario));
+  buildDots();
+  goToStep(state.step);
+}
+
+function goToStep(idx){
+  const sc = SCENARIOS[state.scenario];
+  const total = sc.steps.length;
+  state.step = Math.max(0, Math.min(total - 1, idx));
+  const step = sc.steps[state.step];
+  const col = sc.color;
+
+  /* caption */
+  document.getElementById('capNum').textContent = `STEP ${state.step + 1} / ${total}`;
+  document.getElementById('capMethod').textContent = step.call;
+  document.getElementById('capTag').textContent = step.tag;
+  document.getElementById('capTitle').textContent = step.title;
+  document.getElementById('capText').innerHTML = step.text;
+
+  /* progress + dots + label */
+  document.getElementById('progressFill').style.width = (((state.step + 1) / total) * 100).toFixed(1) + '%';
+  document.getElementById('tourLabel').innerHTML =
+    `Scenario <b>${state.scenario + 1}/${SCENARIOS.length}</b> · <b>${esc(sc.name)}</b> — ${esc(sc.summary)}`;
+  const dots = document.getElementById('stepDots').children;
+  for (let i = 0; i < dots.length; i++){
+    dots[i].classList.toggle('cur', i === state.step);
+    dots[i].classList.toggle('done', i < state.step);
+  }
+
+  /* node classes */
+  const activeIds = new Set(step.nodes);
+  const visitedIds = new Set();
+  for (let i = 0; i < state.step; i++) sc.steps[i].nodes.forEach(id => visitedIds.add(id));
+  NODES.forEach(n => {
+    if (!n.el) return;
+    n.el.classList.remove('active', 'visited', 'dimmed');
+    if (activeIds.has(n.id)) n.el.classList.add('active');
+    else {
+      if (visitedIds.has(n.id)) n.el.classList.add('visited');
+      n.el.classList.add('dimmed');
+    }
+  });
+
+  /* clear previous animation */
+  layerActive.innerHTML = '';
+  layerPackets.innerHTML = '';
+
+  /* build legs */
+  const legs = [];
+  (step.path || []).forEach(([a, b]) => {
+    if (!NODE_MAP[a] || !NODE_MAP[b]) return;
+    const d = edgeD(a, b);
+    const el = svgEl('path', {
+      class:'edge-active edge-draw', d,
+      stroke: col, style:`filter: drop-shadow(0 0 5px ${col}); stroke-dasharray: 0; stroke-dashoffset: 0;`
+    }, layerActive);
+    const len = Math.max(1, el.getTotalLength());
+    el.style.strokeDasharray = `${len} ${len}`;
+    el.style.strokeDashoffset = `${len}`;
+    legs.push({ a, b, el, len, dur: Math.max(420, Math.min(980, len * 1.05)), started:false });
+  });
+
+  /* packet */
+  const pk = svgEl('g', { style:'opacity:0; pointer-events:none' }, layerPackets);
+  svgEl('circle', { r:15, fill:col, opacity:.20, class:'packet-core' }, pk);
+  svgEl('circle', { r:8.5, fill:col, filter:'url(#glow)' }, pk);
+  svgEl('circle', { r:3.4, fill:'#ffffff' }, pk);
+
+  anim = { legs, idx:0, elapsed:0, arrived: legs.length === 0, hold:0, packet: pk };
+
+  /* inspector shows the step's focal file */
+  selectNode(step.focus || step.nodes[0]);
+}
+
+function spawnRing(id, color, big){
+  const n = NODE_MAP[id];
+  if (!n) return;
+  const cx = n.x + n.w / 2, cy = n.y + n.h / 2;
+  const c = svgEl('circle', { cx, cy, r:8, fill:'none', stroke:color, 'stroke-width':2.4, opacity:.9 }, layerPackets);
+  svgEl('animate', { attributeName:'r', from:8, to:big ? 46 : 26, dur: big ? '1.25s' : '0.8s', fill:'freeze' }, c);
+  svgEl('animate', { attributeName:'opacity', from:.9, to:0, dur: big ? '1.25s' : '0.8s', fill:'freeze' }, c);
+  setTimeout(() => c.remove(), big ? 1350 : 900);
+}
+
+/* ---------- playback ---------- */
+function pause(){
+  if (!state.playing) return;
+  state.playing = false;
+  const b = document.getElementById('btnPlay');
+  b.classList.remove('playing');
+  b.textContent = '▶ Play tour';
+}
+function play(){
+  const lastSc = state.scenario === SCENARIOS.length - 1;
+  const lastStep = state.step === SCENARIOS[state.scenario].steps.length - 1;
+  if (lastSc && lastStep && anim && anim.arrived) setScenario(0, 0);
+  state.playing = true;
+  if (anim) anim.hold = 0;
+  const b = document.getElementById('btnPlay');
+  b.classList.add('playing');
+  b.textContent = '⏸ Pause';
+}
+function togglePlay(){ state.playing ? pause() : play(); }
+
+function manualPauseAnd(fn){
+  pause();
+  fn();
+}
+
+function nextStep(){
+  const sc = SCENARIOS[state.scenario];
+  if (state.step + 1 < sc.steps.length) return goToStep(state.step + 1);
+  if (state.scenario + 1 < SCENARIOS.length) return setScenario(state.scenario + 1, 0);
+  return setScenario(0, 0);
+}
+function prevStep(){
+  const sc = SCENARIOS[state.scenario];
+  if (state.step > 0) return goToStep(state.step - 1);
+  if (state.scenario > 0){
+    const prev = state.scenario - 1;
+    state.scenario = prev;
+    return setScenario(prev, SCENARIOS[prev].steps.length - 1);
+  }
+  return goToStep(sc.steps.length - 1);
+}
+
+function tick(now){
+  const dt = Math.min(1000, now - lastT);
+  lastT = now;
+  if (anim){
+    const sdt = dt * state.speed;
+    if (!anim.arrived){
+      const leg = anim.legs[anim.idx];
+      if (!leg){
+        anim.arrived = true; anim.hold = 0;
+      } else {
+        if (!leg.started){
+          leg.started = true;
+          anim.elapsed = 0;
+          anim.packet.style.opacity = 1;
+          const pt0 = leg.el.getPointAtLength(0);
+          anim.packet.setAttribute('transform', `translate(${pt0.x.toFixed(1)},${pt0.y.toFixed(1)})`);
+        }
+        anim.elapsed += sdt;
+        const t = Math.min(1, anim.elapsed / leg.dur);
+        leg.el.style.strokeDashoffset = (leg.len * (1 - t)).toFixed(1);
+        const pt = leg.el.getPointAtLength(leg.len * t);
+        anim.packet.setAttribute('transform', `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
+        if (t >= 1){
+          /* convert drawn edge to flowing trail */
+          leg.el.setAttribute('class', 'trail');
+          leg.el.style.stroke = SCENARIOS[state.scenario].color;
+          leg.el.style.strokeDasharray = '5 7';
+          leg.el.style.strokeDashoffset = '0';
+          leg.el.style.filter = `drop-shadow(0 0 4px ${SCENARIOS[state.scenario].color})`;
+          spawnRing(leg.b, SCENARIOS[state.scenario].color, false);
+          anim.idx++;
+          anim.elapsed = 0;
+          if (anim.idx >= anim.legs.length){
+            anim.arrived = true;
+            anim.hold = 0;
+            anim.packet.style.opacity = 0;
+            const sc = SCENARIOS[state.scenario];
+            const st = sc.steps[state.step];
+            spawnRing(st.focus || st.nodes[st.nodes.length - 1], sc.color, true);
+          }
+        }
+      }
+    } else {
+      anim.hold += sdt;
+      if (state.playing && anim.hold > 2300){
+        const sc = SCENARIOS[state.scenario];
+        if (state.step + 1 < sc.steps.length) goToStep(state.step + 1);
+        else if (state.scenario + 1 < SCENARIOS.length) setScenario(state.scenario + 1, 0);
+        else pause();
+      }
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- boot the page ---------- */
+let lastT = performance.now();
+
+function init(){
+  buildDiagram();
+  buildTabs();
+  buildLegend();
+
+  document.getElementById('btnPlay').addEventListener('click', togglePlay);
+  document.getElementById('btnNext').addEventListener('click', () => manualPauseAnd(nextStep));
+  document.getElementById('btnPrev').addEventListener('click', () => manualPauseAnd(prevStep));
+  document.getElementById('btnRestart').addEventListener('click', () => manualPauseAnd(() => goToStep(0)));
+  const speedBtn = document.getElementById('btnSpeed');
+  const speeds = [1, 1.5, 2, 0.5];
+  speedBtn.addEventListener('click', () => {
+    const idx = speeds.indexOf(state.speed);
+    state.speed = speeds[(idx + 1) % speeds.length];
+    speedBtn.textContent = state.speed + '×';
+  });
+  document.getElementById('btnFull').addEventListener('click', () => {
+    const stage = document.getElementById('stage');
+    if (!document.fullscreenElement) stage.requestFullscreen && stage.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.code === 'Space'){ e.preventDefault(); togglePlay(); }
+    else if (e.code === 'ArrowRight'){ e.preventDefault(); manualPauseAnd(nextStep); }
+    else if (e.code === 'ArrowLeft'){ e.preventDefault(); manualPauseAnd(prevStep); }
+  });
+
+  setScenario(0, 0);
+  requestAnimationFrame(tick);
+}
+
+init();
+</script>
+</body>
+</html>
